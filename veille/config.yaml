@@ -1,0 +1,36 @@
+# Configuration des veilles
+# Ajoutez/retirez des sources librement
+
+rss:
+  - name: "Le Monde - Tech"
+    url: "https://www.lemonde.fr/technologies/rss_full.xml"
+  - name: "HackerNews - Top"
+    url: "https://hnrss.org/frontpage"
+  - name: "Dev.to - Top"
+    url: "https://dev.to/feed"
+  - name: "GitHub Blog"
+    url: "https://github.blog/feed/"
+
+web:
+  - name: "Python.org Actualités"
+    url: "https://www.python.org/blogs/"
+    selector: "article h2 a"
+  - name: "MDN Web Docs - Blog"
+    url: "https://developer.mozilla.org/en-US/blog/"
+    selector: "article h2 a"
+
+apis:
+  - name: "HackerNews - Top Stories"
+    type: "hackernews"
+    limit: 10
+  - name: "GitHub Trending Python"
+    type: "github_trending"
+    language: "python"
+  - name: "GitHub Trending JavaScript"
+    type: "github_trending"
+    language: "javascript"
+
+settings:
+  max_items_per_source: 10
+  data_dir: "data"
+  dashboard_output: "data/dashboard.html"
