@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fondation UPPA — Simulateur budgétaire</title>
+<style>
+:root{
+  --marine:#16325C; --magenta:#E6007E; --violet:#9260A0; --rose:#F3CBDF;
+  --gris:#A9B2C1; --filet:#D9DEE8; --fond:#EEF1F5; --texte:#26303F; --sourd:#5A6B85;
+  --vert:#1F9D55; --ambre:#C98A00; --orange:#E07000;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--fond);color:var(--texte);font-family:Calibri,'Segoe UI',Arial,sans-serif;font-size:13px;line-height:1.35}
+button{font-family:inherit;font-size:12.5px;cursor:pointer}
+h1,h2,h3{margin:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border-bottom:1px solid var(--filet);padding:8px 16px}
+header h1{color:var(--marine);font-size:19px;letter-spacing:.5px}
+.soustitre{color:var(--sourd);font-size:11.5px;margin:1px 0 0}
+.boutons-header{display:flex;gap:8px;flex:none}
+.boutons-header button{border:1px solid var(--filet);background:#fff;color:var(--marine);border-radius:6px;padding:6px 12px}
+.boutons-header button:hover{border-color:var(--marine)}
+.boutons-header .primaire{background:var(--magenta);border-color:var(--magenta);color:#fff}
+.boutons-header .primaire:hover{filter:brightness(1.08)}
+main{display:flex;gap:12px;padding:10px 16px 16px;align-items:flex-start}
+#reglages{flex:1.6;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.carte{background:#fff;border:1px solid var(--filet);border-radius:8px;padding:9px 11px;min-width:0}
+.carte.pleine{grid-column:1/-1}
+.carte>h2{color:var(--marine);font-size:13px;margin-bottom:7px}
+.carte .mention{color:var(--sourd);font-size:11px;margin-top:5px}
+.carte a.lien{color:var(--magenta);text-decoration:none;cursor:pointer}
+.carte a.lien:hover{text-decoration:underline}
+.segmente{display:flex;border:1px solid var(--filet);border-radius:6px;overflow:hidden;width:fit-content;max-width:100%}
+.segmente button{border:0;background:#fff;color:var(--marine);padding:5px 10px;border-right:1px solid var(--filet)}
+.segmente button:last-child{border-right:0}
+.segmente button.actif{background:var(--marine);color:#fff}
+#apportGrand{color:var(--magenta);font-size:26px;font-weight:bold;margin:6px 0 2px}
+input[type=range]{width:100%;accent-color:var(--magenta);margin:2px 0}
+.grille-fondateurs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grille-fondateurs .col-tete{color:var(--sourd);font-size:10.5px}
+.grille-fondateurs .col-tete .proj{color:var(--violet)}
+.compteur{display:flex;align-items:center;justify-content:center;gap:2px;border:1px solid var(--filet);border-radius:5px;padding:1px}
+.compteur button{border:0;background:#F3F5F9;border-radius:4px;width:18px;height:18px;line-height:1;color:var(--marine);font-weight:bold;padding:0}
+.compteur .val{min-width:16px;font-weight:bold;color:var(--marine)}
+.ligne-apport-fonct{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:4px}
+.ligne-apport-fonct .etiq{grid-column:1/-1;text-align:left;color:var(--sourd);font-size:11px}
+.champ-valeur{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px}
+.champ-valeur input{width:56px;border:1px solid var(--filet);border-radius:5px;padding:3px 5px;font-family:inherit;text-align:right}
+.grille-equipe{display:grid;grid-template-columns:minmax(150px,1.6fr) repeat(7,1fr);gap:3px;align-items:center}
+.grille-equipe .tet{color:var(--sourd);font-size:10.5px;text-align:center}
+.grille-equipe .tet .proj{color:var(--violet)}
+.grille-equipe .lib{font-size:11.5px;padding-right:4px}
+.grille-equipe .lib .cout{color:var(--sourd);font-size:10.5px;display:block}
+.cellule{text-align:center;border:1px solid var(--filet);border-radius:5px;padding:3px 0;cursor:pointer;user-select:none;background:#fff;color:var(--marine);font-weight:bold;min-height:22px}
+.cellule.pleine{background:#F7D9EA;border-color:#F0B4D2}
+.cellule:hover{border-color:var(--magenta)}
+.grille-equipe .tot{font-size:11.5px;text-align:center;color:var(--marine);font-weight:bold}
+.curseurs-couts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:9px}
+.curseur-cout .tete{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--marine)}
+.curseur-cout .btn-aide{border:1px solid var(--filet);background:#fff;color:var(--marine);border-radius:50%;width:17px;height:17px;line-height:1;padding:0;font-size:11px}
+.curseur-cout .valeurs{display:flex;justify-content:space-between;font-size:11px;margin-top:1px}
+.curseur-cout .ecart{font-size:10.5px;color:var(--sourd);margin-top:1px}
+.cDans{color:var(--vert)} .cDessus{color:var(--orange)} .cDessous{color:var(--ambre)}
+.legende-couts{color:var(--sourd);font-size:10.5px;margin-top:7px}
+.puce-leg{font-size:12px}
+.table-asdesr{width:100%;border-collapse:collapse;margin-top:6px;font-size:11px}
+.table-asdesr th,.table-asdesr td{border:1px solid var(--filet);padding:2px 4px;text-align:center}
+.table-asdesr th{color:var(--sourd);font-weight:normal}
+.table-asdesr td:first-child,.table-asdesr th:first-child{text-align:left}
+.ligne-option{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:5px 0}
+.ligne-option select{border:1px solid var(--filet);border-radius:5px;padding:3px 5px;font-family:inherit;font-size:12px;color:var(--texte);max-width:190px}
+.interrupteur{display:flex;border:1px solid var(--filet);border-radius:6px;overflow:hidden}
+.interrupteur button{border:0;background:#fff;color:var(--marine);padding:4px 10px}
+.interrupteur button.actif{background:var(--marine);color:#fff}
+#texteCas{background:#F7F8FB;border:1px solid var(--filet);border-radius:6px;padding:7px 9px;font-size:11.5px;margin-top:7px;color:var(--texte)}
+#texteCas .modifie{color:var(--magenta);font-weight:bold}
+select#choixCas{width:100%;border:1px solid var(--filet);border-radius:5px;padding:4px;font-family:inherit;font-size:12px}
+#resultats{flex:1;min-width:330px;max-width:560px;position:sticky;top:10px;display:flex;flex-direction:column;gap:10px}
+.carte-res{background:#fff;border:1px solid var(--filet);border-radius:8px;padding:9px 11px}
+.carte-res>h2{color:var(--marine);font-size:13px;margin-bottom:7px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kpi{border:1px solid var(--filet);border-radius:6px;padding:5px 8px}
+.kpi .lib{color:var(--sourd);font-size:10.5px}
+.kpi .val{color:var(--marine);font-weight:bold;font-size:15px}
+.grap-ligne{display:grid;grid-template-columns:52px 1fr 14px 52px;gap:5px;align-items:center;margin:4px 0;position:relative}
+.grap-etiquette{color:var(--marine);font-size:11px;font-weight:bold}
+.grap-etiquette .etag-proj{display:block;color:var(--violet);font-weight:normal;font-size:9.5px}
+.grap-piste{position:relative;height:15px;background:#F3F5F9;border-radius:3px;display:flex;overflow:hidden}
+.grap-piste .seg{height:100%;min-width:0}
+.seg.projets{background:var(--marine)} .seg.reserve{background:var(--violet)} .seg.mise{background:var(--rose)} .seg.fonct{background:var(--gris)}
+.ligne-obj{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--magenta);z-index:2}
+.puce{width:9px;height:9px;border-radius:50%;display:inline-block;margin:auto}
+.puce.vert{background:var(--vert)} .puce.ambre{background:var(--ambre)} .puce.orange{background:var(--orange)}
+.grap-valeur{color:var(--marine);font-size:11px;text-align:right;font-weight:bold}
+.grap-apport{grid-column:2/5;color:var(--sourd);font-size:10px;margin-top:-3px}
+.legende-graph{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;color:var(--sourd);font-size:10.5px}
+.legende-graph .pastille{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+#tooltip{position:fixed;z-index:50;background:#fff;border:1px solid var(--marine);border-radius:6px;padding:7px 10px;font-size:11px;box-shadow:0 3px 10px rgba(22,50,92,.18);pointer-events:none;display:none;min-width:210px}
+#tooltip .t{color:var(--marine);font-weight:bold;margin-bottom:3px}
+#tooltip div{display:flex;justify-content:space-between;gap:14px}
+#tooltip .vt{font-weight:bold;color:var(--marine)}
+#phraseProjection{margin:0;font-size:12px}
+.note{color:var(--sourd);font-size:11px;margin:0}
+.ligne-min{border-top:1px solid var(--filet);padding-top:5px;margin-top:5px;font-size:12px}
+.ligne-min .val{color:var(--magenta);font-weight:bold}
+#overlay{position:fixed;inset:0;background:rgba(22,50,92,.45);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
+#overlay.cache{display:none}
+#modale{background:#fff;border-radius:10px;max-width:640px;width:100%;max-height:86vh;overflow:auto;padding:16px 20px;border-top:4px solid var(--magenta)}
+#modale h2{color:var(--marine);font-size:16px;margin-bottom:10px}
+#modale h3{color:var(--marine);font-size:13px;margin:12px 0 4px}
+#modale p,#modale li{font-size:12.5px}
+#modale table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+#modale th,#modale td{border:1px solid var(--filet);padding:4px 6px;text-align:left;vertical-align:top}
+#modale th{background:#F3F5F9;color:var(--marine)}
+#modale .fermer{float:right;border:1px solid var(--filet);background:#fff;border-radius:5px;padding:3px 9px;color:var(--marine)}
+#modale .actions{margin-top:12px;display:flex;gap:8px;justify-content:flex-end}
+#modale .actions button{border:1px solid var(--filet);background:#fff;color:var(--marine);border-radius:6px;padding:6px 14px}
+#modale .actions .primaire{background:var(--magenta);border-color:var(--magenta);color:#fff}
+#modale input[type=text]{width:100%;border:1px solid var(--filet);border-radius:6px;padding:7px 9px;font-family:inherit;font-size:13px}
+#listeConfigs .conf{display:flex;align-items:center;gap:8px;border:1px solid var(--filet);border-radius:6px;padding:6px 9px;margin:5px 0}
+#listeConfigs .conf .nom{flex:1;color:var(--marine);font-weight:bold}
+#listeConfigs .conf .date{color:var(--sourd);font-size:11px}
+#listeConfigs .conf button{border:1px solid var(--filet);background:#fff;border-radius:5px;padding:3px 9px;color:var(--marine)}
+#listeConfigs .conf button.suppr{color:#B00020}
+@media (max-width:980px){
+  main{flex-direction:column}
+  #resultats{order:-1;position:static;max-width:none;width:100%}
+  #reglages{grid-template-columns:1fr;width:100%}
+  header{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>FONDATION UPPA</h1>
+    <p class="soustitre">Simulateur budgétaire, premier programme d'action pluriannuel (ex. 1 à 5) et projection ex. 6 et 7</p>
+  </div>
+  <div class="boutons-header">
+    <button id="btnConfigs" type="button">Configurations enregistrées</button>
+    <button id="btnEnregistrer" type="button" class="primaire">Enregistrer</button>
+  </div>
+</header>
+<main>
+  <section id="reglages" aria-label="Réglages">
+    <div class="carte" id="carteScenario">
+      <h2>Partir du scénario</h2>
+      <div class="segmente" id="segScenario"></div>
+      <p class="mention">Recharge l'équipe, les fondateurs et l'ASDESR ; garde l'apport, la part de fonctionnement, la réserve et les coûts.</p>
+    </div>
+    <div class="carte" id="carteApport">
+      <h2>Apport de l'UPPA</h2>
+      <div id="apportGrand"></div>
+      <input type="range" id="curseurApport" min="0" max="800" step="10" aria-label="Apport UPPA en k€ par an">
+      <p class="mention">Même montant chaque exercice, de 0 à 800 k€.</p>
+    </div>
+    <div class="carte pleine" id="carteFondateurs">
+      <h2>Membres fondateurs</h2>
+      <div class="grille-fondateurs" id="grilleFondateurs"></div>
+      <div class="champ-valeur">
+        <label for="valeurMembre">1 membre =</label>
+        <input type="number" id="valeurMembre" min="0" step="1" value="40">
+        <span>k€/an</span>
+      </div>
+      <div class="ligne-apport-fonct" id="ligneApportFondateurs"></div>
+    </div>
+    <div class="carte pleine" id="carteEquipe">
+      <h2>Équipe salariée</h2>
+      <div class="grille-equipe" id="grilleEquipe"></div>
+      <p class="mention" style="margin-top:6px">Clic sur une case : ½ → 1 → vide. Coûts employeur annuels en k€.</p>
+      <div class="curseurs-couts" id="curseursCouts"></div>
+      <p class="legende-couts">Coût vs fourchette : <span class="puce-leg cDans">● dedans</span> <span class="puce-leg cDessus">● au-dessus</span> <span class="puce-leg cDessous">● en dessous</span> · détail : <a class="lien" id="lienReperes">Repères de salaire</a> et boutons <button class="btn-aide" type="button" data-poste="dir">?</button></p>
+    </div>
+    <div class="carte" id="carteAsdesr">
+      <h2>ASDESR</h2>
+      <div class="segmente" id="segAsdesr"></div>
+      <table class="table-asdesr" id="tableAsdesr"></table>
+      <p class="mention">Utilisée / maximum sur 5 ans (k€). Au plus 65 % des salaires.</p>
+    </div>
+    <div class="carte" id="carteMecenat">
+      <h2>Mécénat et subventions</h2>
+      <div class="segmente" id="segMecenat"></div>
+      <p class="mention">Selon l'équipe. <a class="lien" id="lienLevee">Comment c'est calculé ?</a></p>
+    </div>
+    <div class="carte" id="carteReserve">
+      <h2>Réserve</h2>
+      <div class="ligne-option">
+        <div class="interrupteur" id="intReserve">
+          <button type="button" data-val="avec">Avec</button>
+          <button type="button" data-val="sans">Sans</button>
+        </div>
+      </div>
+      <div class="ligne-option">
+        <label for="choixPlafond">Plafond projets</label>
+        <select id="choixPlafond">
+          <option value="0.7">70 %</option><option value="0.75">75 %</option>
+          <option value="0.8">80 %</option><option value="0.85">85 %</option>
+          <option value="0.9">90 %</option><option value="0.95">95 %</option>
+          <option value="1">100 %</option>
+        </select>
+      </div>
+      <p class="mention">Excédent mis de côté, repris les années justes.</p>
+    </div>
+    <div class="carte" id="carteCalendrier">
+      <h2>Calendrier et objectif</h2>
+      <div class="ligne-option">
+        <label for="choixMois">Mois de création</label>
+        <select id="choixMois"></select>
+      </div>
+      <div class="ligne-option">
+        <label for="choixRatio">Ratio Fonct. / projets</label>
+        <select id="choixRatio">
+          <option value="0.15">15 / 85</option>
+          <option value="0.2">20 / 80</option>
+          <option value="0.25">25 / 75</option>
+          <option value="0.3">30 / 70</option>
+        </select>
+      </div>
+    </div>
+    <div class="carte pleine" id="carteCas">
+      <h2>Cas de figure</h2>
+      <select id="choixCas"></select>
+      <div id="texteCas"></div>
+    </div>
+  </section>
+  <aside id="resultats" aria-label="Résultats">
+    <div class="carte-res">
+      <h2>Résultats — programme (ex. 1 à 5)</h2>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <div class="carte-res">
+      <h2>Répartition des ressources de chaque exercice</h2>
+      <div id="graphique"></div>
+      <div class="legende-graph">
+        <span><span class="pastille" style="background:var(--marine)"></span>Projets</span>
+        <span><span class="pastille" style="background:var(--violet)"></span>Projets payés par la réserve</span>
+        <span><span class="pastille" style="background:var(--rose)"></span>Mis en réserve</span>
+        <span><span class="pastille" style="background:var(--gris)"></span>Fonctionnement</span>
+        <span><span style="color:var(--magenta);font-weight:bold">|</span>&nbsp;Objectif</span>
+      </div>
+    </div>
+    <div class="carte-res">
+      <p id="phraseProjection"></p>
+      <p class="note" style="margin-top:5px">Le mécénat ne finance le fonctionnement qu'à hauteur de 20 %, le reste va aux projets.</p>
+      <div class="ligne-min" id="minPlancher"></div>
+      <div class="ligne-min" id="min80"></div>
+    </div>
+  </aside>
+</main>
+<div id="overlay" class="cache"><div id="modale" role="dialog" aria-modal="true"></div></div>
+<div id="tooltip"></div>
+<script>
+'use strict';
+/* ===== Moteur de calcul — Fondation UPPA ===== */
+const N_EX = 7;
+const SOCLE = [15, 30, 45, 60, 75, 85, 95];
+const MONTEE = [35, 90, 145, 180, 200, 215, 225];
+const SUBVENTIONS = [10, 25, 35, 45, 50, 55, 60];
+const ASDESR_SALAIRES = { haut: [141, 120, 94, 73, 0], median: [141, 105, 82, 64, 0], bas: [141, 90, 70, 55, 0], sans: [0, 0, 0, 0, 0] };
+const ASDESR_FRAIS = { haut: [20, 5, 5, 5, 0], median: [20, 4, 5, 4, 0], bas: [20, 4, 4, 3, 0], sans: [0, 0, 0, 0, 0] };
+const COEFFS_BRUT = [[20, 1.20], [30, 1.25], [40, 1.35], [55, 1.39], [60, 1.40], [80, 1.42]];
+const COUT_CM = 62;
+const COEFS_MECENAT = { prudent: 0.75, central: 1, optimiste: 1.2 };
+const FOURCHETTES = { dir: [77, 84], mec: [48, 57], asst: [35, 41] };
+const REPERES = { dir: 80, mec: 52, asst: 38 };
+
+function idxMois(annee, mois0) { return (annee - 1970) * 12 + mois0; }
+
+function calcEquipe(etat) {
+  const m0 = idxMois(2027, etat.moisCreation - 1);
+  const sept = idxMois(2027, 8);
+  const cm = [], dir = [];
+  for (let i = 0; i < N_EX; i++) {
+    if (etat.relais) {
+      const debut = m0 + 12 * i;
+      const avant = Math.max(0, Math.min(12, sept - debut));
+      cm[i] = etat.surcharges && etat.surcharges.cm && etat.surcharges.cm[i] != null ? etat.surcharges.cm[i] : avant / 12;
+      dir[i] = etat.surcharges && etat.surcharges.dir && etat.surcharges.dir[i] != null ? etat.surcharges.dir[i] : (12 - avant) / 12;
+    } else {
+      cm[i] = etat.equipe.cm[i];
+      dir[i] = etat.equipe.dir[i];
+    }
+  }
+  return { cm, dir, mec: etat.equipe.mec.slice(), asst: etat.equipe.asst.slice() };
+}
+
+function calcMecenat(etpMec, coef) {
+  const deltas = [];
+  let prec = 0;
+  for (let i = 0; i < N_EX; i++) { deltas[i] = Math.max(0, etpMec[i] - prec); prec = etpMec[i]; }
+  const res = [];
+  for (let i = 0; i < N_EX; i++) {
+    let total = SOCLE[i];
+    for (let j = 0; j <= i; j++) total += deltas[j] * MONTEE[i - j];
+    res[i] = Math.round(total * coef);
+  }
+  return res;
+}
+
+function computeModele(etat) {
+  const eq = calcEquipe(etat);
+  const masse = [], frais = [];
+  for (let i = 0; i < N_EX; i++) {
+    masse[i] = eq.cm[i] * COUT_CM + eq.dir[i] * etat.couts.dir + eq.mec[i] * etat.couts.mec + eq.asst[i] * etat.couts.asst;
+    frais[i] = 10 + 0.18 * masse[i];
+  }
+  const anr0 = idxMois(2026, 6);
+  const asdSal = [], asdFrais = [], asdDispo = [], asdUtilisee = [];
+  for (let i = 0; i < N_EX; i++) {
+    const d0 = idxMois(2027, etat.moisCreation - 1) + 12 * i, d1 = d0 + 11;
+    let ds = 0, df = 0;
+    for (let k = 0; k < 5; k++) {
+      const a0 = anr0 + 12 * k, a1 = a0 + 11;
+      const communs = Math.max(0, Math.min(d1, a1) - Math.max(d0, a0) + 1);
+      ds += ASDESR_SALAIRES[etat.asdesr][k] * communs / 12;
+      df += ASDESR_FRAIS[etat.asdesr][k] * communs / 12;
+    }
+    asdSal[i] = ds; asdFrais[i] = df; asdDispo[i] = ds + df;
+    asdUtilisee[i] = Math.min(ds, 0.65 * masse[i]) + Math.min(df, frais[i]);
+  }
+  const fonct = [];
+  for (let i = 0; i < N_EX; i++) fonct[i] = masse[i] + frais[i] - asdUtilisee[i];
+  const fondateurs = etat.fondateurs.map(n => n * etat.valeurMembre);
+  const mecenat = calcMecenat(eq.mec, COEFS_MECENAT[etat.mecenatCoef]);
+  const ressources = [], reste = [];
+  for (let i = 0; i < N_EX; i++) {
+    ressources[i] = etat.apport + fondateurs[i] + mecenat[i] + SUBVENTIONS[i];
+    reste[i] = ressources[i] - fonct[i];
+  }
+  const dotation = [], reprise = [], solde = [];
+  let soldePrec = 0;
+  for (let i = 0; i < N_EX; i++) {
+    if (etat.reserve) {
+      dotation[i] = Math.max(0, reste[i] - etat.plafond * ressources[i]);
+      reprise[i] = i === 0 ? 0 : Math.min(Math.max(0, etat.plafond * ressources[i] - reste[i]), soldePrec);
+      solde[i] = soldePrec + dotation[i] - reprise[i];
+    } else { dotation[i] = 0; reprise[i] = 0; solde[i] = 0; }
+    soldePrec = solde[i];
+  }
+  const projets = [], part = [], objectif = [], couverture = [];
+  for (let i = 0; i < N_EX; i++) {
+    projets[i] = reste[i] - dotation[i] + reprise[i];
+    part[i] = ressources[i] > 0 ? projets[i] / ressources[i] : 0;
+    objectif[i] = etat.reserve ? Math.min(1 - etat.partFonct, etat.plafond) : 1 - etat.partFonct;
+    couverture[i] = fonct[i] <= etat.apport + fondateurs[i] + SUBVENTIONS[i] + 0.2 * mecenat[i] + 1e-9;
+  }
+  return { eq, masse, frais, asdSal, asdFrais, asdDispo, asdUtilisee, fonct, fondateurs, mecenat, subventions: SUBVENTIONS.slice(), ressources, reste, dotation, reprise, solde, projets, part, objectif, couverture };
+}
+
+function passesPlancher70(etat) {
+  const r = computeModele(etat);
+  for (let i = 0; i < N_EX; i++) {
+    if (r.part[i] < 0.7 - 1e-9 || !r.couverture[i]) return false;
+  }
+  let m = 0;
+  for (let i = 1; i < N_EX; i++) if (r.part[i] < r.part[m] - 1e-12) m = i;
+  for (let i = m + 1; i < N_EX; i++) if (r.part[i] < r.part[i - 1] - 0.003 - 1e-9) return false;
+  if (r.part[6] < 0.78 - 1e-9) return false;
+  if (r.fonct[6] / r.ressources[6] > r.fonct[4] / r.ressources[4] + 1e-9) return false;
+  return true;
+}
+
+function recherchePlancher70(etatBase) {
+  for (let a = 0; a <= 2000; a += 10) {
+    const etat = Object.assign({}, etatBase, { apport: a, fondateurs: etatBase.fondateurs.slice() });
+    etat.fondateurs[5] = etatBase.fondateurs[4];
+    etat.fondateurs[6] = etatBase.fondateurs[4];
+    if (passesPlancher70(etat)) return a;
+  }
+  return null;
+}
+
+function passes80(etat) {
+  const r = computeModele(etat);
+  for (let i = 0; i < 5; i++) {
+    if (r.part[i] < r.objectif[i] - 1e-9) return false;
+    if (r.fonct[i] > etat.partFonct * r.ressources[i] + r.reprise[i] + 1e-9) return false;
+    if (!r.couverture[i]) return false;
+  }
+  return true;
+}
+
+function recherchePour80(etatBase) {
+  const essai = a => {
+    const etat = Object.assign({}, etatBase, { apport: a });
+    return passes80(etat);
+  };
+  if (essai(0)) return 0;
+  if (!essai(2000)) return null;
+  let bas = 0, haut = 2000;
+  while (haut - bas > 0.001) {
+    const mid = (bas + haut) / 2;
+    if (essai(mid)) haut = mid; else bas = mid;
+  }
+  let a = Math.ceil(haut / 10) * 10;
+  while (a <= 2000 && !essai(a)) a += 10;
+  return a <= 2000 ? a : null;
+}
+
+function coefBrut(cout) {
+  const P = COEFFS_BRUT;
+  if (cout <= P[0][0]) return P[0][1];
+  if (cout >= P[P.length - 1][0]) return P[P.length - 1][1];
+  for (let k = 0; k < P.length - 1; k++) {
+    const [c1, k1] = P[k], [c2, k2] = P[k + 1];
+    if (cout >= c1 && cout <= c2) return k1 + (k2 - k1) * (cout - c1) / (c2 - c1);
+  }
+  return 1.4;
+}
+
+if (typeof module !== 'undefined') module.exports = { computeModele, passesPlancher70, recherchePlancher70, recherchePour80, coefBrut, calcEquipe, calcMecenat, SOCLE, MONTEE, SUBVENTIONS, ASDESR_SALAIRES, ASDESR_FRAIS, COEFS_MECENAT, COUT_CM, FOURCHETTES, REPERES, N_EX };
+</script>
+<script>
+'use strict';
+/* ================= Définitions ================= */
+const N = 7;
+const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const ANNEE = 2027;
+const CLE_ETAT = 'fondation-uppa-etat-v1';
+const CLE_CONFIGS = 'fondation-uppa-configs-v1';
+const POSTES = [
+  { cle: 'cm', nom: 'Chargé de mission actuel' },
+  { cle: 'dir', nom: 'Direction', slider: { min: 70, max: 103, pas: 0.5, repere: REPERES.dir, fourchette: FOURCHETTES.dir, nom: 'Direction' } },
+  { cle: 'mec', nom: 'Chargé·e mécénat et communication', slider: { min: 42, max: 62, pas: 0.5, repere: REPERES.mec, fourchette: FOURCHETTES.mec, nom: 'Mécénat' } },
+  { cle: 'asst', nom: 'Assistant·e admin. et financier·e', slider: { min: 33, max: 50, pas: 0.5, repere: REPERES.asst, fourchette: FOURCHETTES.asst, nom: 'Assistant·e' } }
+];
+function coutPoste(cle) { return cle === 'cm' ? COUT_CM : etat.couts[cle]; }
+const SCENARIOS = {
+  prudent: {
+    relais: false, equipe: { cm: Array(7).fill(1), dir: Array(7).fill(0) },
+    fondateurs: Array(7).fill(2), asdesr: 'haut'
+  },
+  central: {
+    relais: true, fondateurs: [2, 2, 3, 3, 3, 3, 3], asdesr: 'haut',
+    mec: { from: 2, etp: 1 }, asst: null
+  },
+  developpement: {
+    relais: true, fondateurs: [3, 3, 4, 4, 4, 4, 4], asdesr: 'haut',
+    mec: { from: 1, etp: 1 }, asst: { from: 3, etp: 0.5 }
+  }
+};
+const CASES = [
+  { id: 'uppa-bas', groupe: 'UPPA seule, sans autre fondateur', nom: 'Bas · direction seule', apport: 280, fondateurs: [0, 0, 0, 0, 0], asdesr: 'haut', mec: null, repli: false },
+  { id: 'uppa-median', groupe: 'UPPA seule, sans autre fondateur', nom: 'Médian · direction + mécénat ½ dès ex. 2', apport: 320, fondateurs: [0, 0, 0, 0, 0], asdesr: 'haut', mec: { from: 1, etp: 0.5 }, repli: false },
+  { id: 'uppa-haut', groupe: 'UPPA seule, sans autre fondateur', nom: 'Haut · direction + mécénat dès ex. 2', apport: 370, fondateurs: [0, 0, 0, 0, 0], asdesr: 'haut', mec: { from: 1, etp: 1 }, repli: false },
+  { id: 'sansasdesr-bas', groupe: 'Sans ASDESR, 2 puis 3 fondateurs', nom: 'Bas · direction seule', apport: 220, fondateurs: [2, 2, 3, 3, 3], asdesr: 'sans', mec: null, repli: false },
+  { id: 'sansasdesr-median', groupe: 'Sans ASDESR, 2 puis 3 fondateurs', nom: 'Médian · direction + mécénat ½ dès ex. 3', apport: 240, fondateurs: [2, 2, 3, 3, 3], asdesr: 'sans', mec: { from: 2, etp: 0.5 }, repli: false },
+  { id: 'sansasdesr-haut', groupe: 'Sans ASDESR, 2 puis 3 fondateurs', nom: 'Haut · direction + mécénat dès ex. 3', apport: 320, fondateurs: [2, 2, 3, 3, 3], asdesr: 'sans', mec: { from: 2, etp: 1 }, repli: false },
+  { id: 'fondateurs-bas', groupe: '2 puis 3 fondateurs, avec ASDESR', nom: 'Bas · direction seule', apport: 170, fondateurs: [2, 2, 3, 3, 3], asdesr: 'haut', mec: null, repli: false },
+  { id: 'fondateurs-median', groupe: '2 puis 3 fondateurs, avec ASDESR', nom: 'Médian · direction + mécénat ½ dès ex. 2', apport: 210, fondateurs: [2, 2, 3, 3, 3], asdesr: 'haut', mec: { from: 1, etp: 0.5 }, repli: false },
+  { id: 'fondateurs-haut', groupe: '2 puis 3 fondateurs, avec ASDESR', nom: 'Haut · direction + mécénat dès ex. 2', apport: 260, fondateurs: [2, 2, 3, 3, 3], asdesr: 'haut', mec: { from: 1, etp: 1 }, repli: false },
+  { id: 'repli-uppa', groupe: 'Repli : chargé de mission seul', nom: 'UPPA seule', apport: 200, fondateurs: [0, 0, 0, 0, 0], asdesr: 'haut', mec: null, repli: true },
+  { id: 'repli-sansasdesr', groupe: 'Repli : chargé de mission seul', nom: 'Sans ASDESR', apport: 180, fondateurs: [2, 2, 3, 3, 3], asdesr: 'sans', mec: null, repli: true },
+  { id: 'repli-fondateurs', groupe: 'Repli : chargé de mission seul', nom: '2 puis 3 fondateurs', apport: 90, fondateurs: [2, 2, 3, 3, 3], asdesr: 'haut', mec: null, repli: true }
+];
+
+/* ================= État ================= */
+let etat = null;
+
+function etatDepuisCas(def) {
+  const fondateurs = def.fondateurs.slice();
+  const max5 = Math.max.apply(null, def.fondateurs);
+  fondateurs.push(max5 + 2, max5 + 2);
+  const equipe = { cm: Array(7).fill(0), dir: Array(7).fill(0), mec: Array(7).fill(0), asst: Array(7).fill(0) };
+  if (def.repli) { equipe.cm.fill(1); }
+  else { equipe.dir.fill(1); equipe.dir[0] = 0.5; equipe.cm[0] = 0.5; }
+  if (def.mec) { for (let i = def.mec.from; i < 7; i++) equipe.mec[i] = def.mec.etp; }
+  return {
+    scenario: 'central', apport: def.apport, fondateurs: fondateurs, valeurMembre: 40,
+    equipe: equipe, surcharges: null, relais: !def.repli,
+    couts: { dir: 80, mec: 52, asst: 38 },
+    asdesr: def.asdesr, mecenatCoef: 'central',
+    reserve: true, plafond: 0.8, moisCreation: 3, partFonct: 0.2,
+    casId: def.id, casModifie: false
+  };
+}
+
+function appliquerCas(def) {
+  etat = etatDepuisCas(def);
+}
+
+function appliquerScenario(id) {
+  const s = SCENARIOS[id];
+  etat.scenario = id;
+  etat.relais = s.relais;
+  etat.surcharges = null;
+  etat.equipe = {
+    cm: s.equipe ? s.equipe.cm.slice() : Array(7).fill(0),
+    dir: s.equipe ? s.equipe.dir.slice() : Array(7).fill(0),
+    mec: Array(7).fill(0),
+    asst: Array(7).fill(0)
+  };
+  if (s.mec) { for (let i = s.mec.from; i < 7; i++) etat.equipe.mec[i] = s.mec.etp; }
+  if (s.asst) { for (let i = s.asst.from; i < 7; i++) etat.equipe.asst[i] = s.asst.etp; }
+  etat.fondateurs = s.fondateurs.slice();
+  etat.asdesr = s.asdesr;
+  if (etat.casId !== 'libre') etat.casModifie = true;
+}
+
+function sauverEtatCourant() {
+  try { localStorage.setItem(CLE_ETAT, JSON.stringify(etat)); } catch (e) { }
+}
+function chargerEtatCourant() {
+  try {
+    const brut = localStorage.getItem(CLE_ETAT);
+    if (!brut) return null;
+    const e = JSON.parse(brut);
+    if (!e || !Array.isArray(e.fondateurs) || e.fondateurs.length !== 7) return null;
+    return e;
+  } catch (e2) { return null; }
+}
+function lireConfigs() {
+  try { return JSON.parse(localStorage.getItem(CLE_CONFIGS) || '[]'); } catch (e) { return []; }
+}
+function ecrireConfigs(c) { try { localStorage.setItem(CLE_CONFIGS, JSON.stringify(c)); } catch (e) { } }
+
+/* ================= Formatage ================= */
+function fmt(x) {
+  if (!isFinite(x)) return '—';
+  return (Math.round(x * 10) / 10).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+}
+function fmt0(x) {
+  if (!isFinite(x)) return '—';
+  return Math.round(x).toLocaleString('fr-FR');
+}
+function fmtPct(x, dec) {
+  if (!isFinite(x)) return '—';
+  return (x * 100).toLocaleString('fr-FR', { maximumFractionDigits: dec === undefined ? 1 : dec }) + ' %';
+}
+function NOMS_EX(i) { return 'Ex. ' + (i + 1); }
+
+/* ================= Calculs d'interface ================= */
+function etpEffectifs() { return calcEquipe(etat); }
+function resultatsCourants() { return computeModele(etat); }
+function coutsEquipeEtFrais() {
+  const eq = etpEffectifs();
+  const masse = [], tot = [];
+  for (let i = 0; i < N; i++) {
+    masse[i] = eq.cm[i] * COUT_CM + eq.dir[i] * etat.couts.dir + eq.mec[i] * etat.couts.mec + eq.asst[i] * etat.couts.asst;
+    tot[i] = masse[i] + 10 + 0.18 * masse[i];
+  }
+  return { masse: masse, tot: tot };
+}
+function classeCout(cout, f) {
+  if (cout > f[1] + 1e-9) return 'cDessus';
+  if (cout < f[0] - 1e-9) return 'cDessous';
+  return 'cDans';
+}
+function ecartRepere(cle) {
+  const eq = etpEffectifs();
+  const repere = cle === 'cm' ? COUT_CM : POSTES.find(p => p.cle === cle).slider.repere;
+  return (coutPoste(cle) - repere) * eq[cle][4] * 5;
+}
+function nomCasCourant() {
+  if (etat.casId === 'libre') return null;
+  const c = CASES.find(x => x.id === etat.casId);
+  return c ? c.nom : null;
+}
+function texteCas(r) {
+  if (etat.casId === 'libre') return 'Réglages libres : l\'équipe, l\'apport et les autres paramètres sont à votre main.';
+  const c = CASES.find(x => x.id === etat.casId);
+  if (!c) return 'Réglages libres.';
+  let projets = 0, res = 0;
+  for (let i = 0; i < 5; i++) { projets += r.projets[i]; res += r.ressources[i]; }
+  const coutEquipe = Math.round(r.masse[1] + r.frais[1]);
+  const eq5 = etpEffectifs();
+  let equ;
+  if (c.repli) { equ = 'Chargé de mission seul'; }
+  else {
+    const m5 = eq5.mec[4];
+    equ = 'Direction' + (m5 === 0 ? ' seule' : m5 < 1 ? ' + mécénat ½' : ' + mécénat');
+  }
+  let base = 'Équipe : ' + equ.charAt(0).toLowerCase() + equ.slice(1) + ', ' + fmt0(coutEquipe) + ' k€/an, frais compris. Part projets sur le programme : ' +
+    fmtPct(projets / res, 1) + '. Mécénat en ex. 5 : ' + fmt0(r.mecenat[4]) + ' k€. Total des projets ex. 1 à 5 : ' +
+    fmt0(projets) + ' k€. Projection ex. 6 et 7 à 80 % (+2 fondateurs).';
+  if (c.repli) base += ' Repli si l\'apport ne permet pas de recruter une direction ; ' + fmt0(etat.apport) + ' k€/an suffisent, mais sans capacité de développement.';
+  return base;
+}
+function minimums() {
+  return { plancher: recherchePlancher70(etat), pour80: recherchePour80(etat) };
+}
+
+/* ================= Rendu ================= */
+function $(id) { return document.getElementById(id); }
+
+function renderScenario() {
+  const cont = $('segScenario');
+  cont.innerHTML = '';
+  [['prudent', 'Prudent'], ['central', 'Central'], ['developpement', 'Développement']].forEach(pair => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = pair[1];
+    if (etat.scenario === pair[0]) b.classList.add('actif');
+    b.addEventListener('click', () => { appliquerScenario(pair[0]); toutRendre(); });
+    cont.appendChild(b);
+  });
+}
+
+function renderApport() {
+  $('curseurApport').value = etat.apport;
+  $('apportGrand').textContent = fmt0(etat.apport) + ' k€/an';
+}
+
+function renderFondateurs() {
+  const g = $('grilleFondateurs');
+  g.innerHTML = '';
+  for (let i = 0; i < N; i++) {
+    const t = document.createElement('div');
+    t.className = 'col-tete';
+    t.innerHTML = NOMS_EX(i) + (i >= 5 ? ' <span class="proj">proj.</span>' : '');
+    g.appendChild(t);
+  }
+  for (let i = 0; i < N; i++) {
+    const d = document.createElement('div');
+    d.className = 'compteur';
+    const moins = document.createElement('button'); moins.type = 'button'; moins.textContent = '−';
+    const val = document.createElement('span'); val.className = 'val'; val.textContent = etat.fondateurs[i];
+    const plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+';
+    moins.addEventListener('click', () => { etat.fondateurs[i] = Math.max(0, etat.fondateurs[i] - 1); modifier(); });
+    plus.addEventListener('click', () => { etat.fondateurs[i] = etat.fondateurs[i] + 1; modifier(); });
+    d.appendChild(moins); d.appendChild(val); d.appendChild(plus);
+    g.appendChild(d);
+  }
+  const l = $('ligneApportFondateurs');
+  l.innerHTML = '<span class="etiq">Apport (k€) = nombre × valeur d\'un membre</span>';
+  for (let i = 0; i < N; i++) {
+    const s = document.createElement('span');
+    s.textContent = fmt0(etat.fondateurs[i] * etat.valeurMembre);
+    l.appendChild(s);
+  }
+  $('valeurMembre').value = etat.valeurMembre;
+}
+
+function renderEquipe() {
+  const eq = etpEffectifs();
+  const cef = coutsEquipeEtFrais();
+  const g = $('grilleEquipe');
+  g.innerHTML = '';
+  g.appendChild(document.createElement('div'));
+  for (let i = 0; i < N; i++) {
+    const t = document.createElement('div');
+    t.className = 'tet';
+    t.innerHTML = NOMS_EX(i) + (i >= 5 ? ' <span class="proj">proj.</span>' : '');
+    g.appendChild(t);
+  }
+  POSTES.forEach(p => {
+    const lib = document.createElement('div');
+    lib.className = 'lib';
+    lib.innerHTML = p.nom + ' <span class="cout">' + fmt(coutPoste(p.cle)) + ' k€ (coût employeur annuel)</span>';
+    g.appendChild(lib);
+    for (let i = 0; i < N; i++) {
+      const c = document.createElement('div');
+      c.className = 'cellule' + (eq[p.cle][i] > 0 ? ' pleine' : '');
+      c.textContent = eq[p.cle][i] === 0.5 ? '½' : eq[p.cle][i] === 1 ? '1' : '';
+      c.title = 'Clic : ½ → 1 → vide';
+      c.dataset.poste = p.cle;
+      c.dataset.i = i;
+      g.appendChild(c);
+    }
+  });
+  const tot = document.createElement('div');
+  tot.className = 'lib';
+  tot.innerHTML = 'Coût équipe + frais <span class="cout">masse salariale + 9 % gestion + 9 % déplacements + 10 k€</span>';
+  g.appendChild(tot);
+  for (let i = 0; i < N; i++) {
+    const s = document.createElement('div');
+    s.className = 'tot';
+    s.textContent = fmt(cef.tot[i]);
+    g.appendChild(s);
+  }
+  const cc = $('curseursCouts');
+  if (!cc.dataset.pret) {
+    POSTES.filter(p => p.slider).forEach(p => {
+      const s = p.slider;
+      const div = document.createElement('div');
+      div.className = 'curseur-cout';
+      div.innerHTML =
+        '<div class="tete"><span>' + s.nom + '</span>' +
+        '<button type="button" class="btn-aide" data-poste="' + p.cle + '" title="Détail du poste">?</button></div>' +
+        '<input type="range" id="curseur-' + p.cle + '" min="' + s.min + '" max="' + s.max + '" step="' + s.pas + '">' +
+        '<div class="valeurs"><span id="valeur-' + p.cle + '"></span><span id="brut-' + p.cle + '"></span></div>' +
+        '<div class="ecart" id="ecart-' + p.cle + '"></div>';
+      cc.appendChild(div);
+      div.querySelector('input').addEventListener('input', ev => {
+        etat.couts[p.cle] = parseFloat(ev.target.value);
+        modifier();
+      });
+    });
+    cc.dataset.pret = '1';
+  }
+  POSTES.filter(p => p.slider).forEach(p => {
+    const cout = etat.couts[p.cle];
+    const s = p.slider;
+    $('curseur-' + p.cle).value = cout;
+    const v = $('valeur-' + p.cle);
+    v.textContent = fmt(cout) + ' k€';
+    v.className = classeCout(cout, s.fourchette);
+    $('brut-' + p.cle).textContent = '≈ ' + fmt(cout / coefBrut(cout)) + ' k€ brut';
+    const ec = ecartRepere(p.cle);
+    $('ecart-' + p.cle).textContent = 'Écart au repère (' + fmt(s.repere) + ') sur 5 exercices : ' + (ec > 0 ? '+' : '') + fmt(ec) + ' k€';
+  });
+}
+
+function renderAsdesr() {
+  const seg = $('segAsdesr');
+  seg.innerHTML = '';
+  [['haut', 'Haut'], ['median', 'Médian'], ['bas', 'Bas'], ['sans', 'Sans']].forEach(pair => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = pair[1];
+    if (etat.asdesr === pair[0]) b.classList.add('actif');
+    b.addEventListener('click', () => { etat.asdesr = pair[0]; modifier(); });
+    seg.appendChild(b);
+  });
+  const r = resultatsCourants();
+  let h = '<tr><th></th>';
+  for (let i = 0; i < 5; i++) h += '<th>' + NOMS_EX(i) + '</th>';
+  h += '</tr><tr><td>Utilisée</td>';
+  for (let i = 0; i < 5; i++) h += '<td>' + fmt(r.asdUtilisee[i]) + '</td>';
+  h += '</tr><tr><td>Maximum</td>';
+  for (let i = 0; i < 5; i++) h += '<td>' + fmt(r.asdDispo[i]) + '</td>';
+  h += '</tr>';
+  $('tableAsdesr').innerHTML = h;
+}
+
+function renderMecenat() {
+  const seg = $('segMecenat');
+  seg.innerHTML = '';
+  [['prudent', 'Prudent × 0,75'], ['central', 'Central × 1'], ['optimiste', 'Optimiste × 1,2']].forEach(pair => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = pair[1];
+    if (etat.mecenatCoef === pair[0]) b.classList.add('actif');
+    b.addEventListener('click', () => { etat.mecenatCoef = pair[0]; modifier(); });
+    seg.appendChild(b);
+  });
+}
+
+function renderReserve() {
+  const boutons = $('intReserve').querySelectorAll('button');
+  for (const b of boutons) b.classList.toggle('actif', (b.dataset.val === 'avec') === etat.reserve);
+  $('choixPlafond').value = String(etat.plafond);
+}
+
+function renderCalendrier() {
+  const sel = $('choixMois');
+  if (!sel.dataset.pret) {
+    MOIS.forEach((m, i) => {
+      const o = document.createElement('option');
+      o.value = String(i + 1);
+      o.textContent = m.charAt(0).toUpperCase() + m.slice(1) + ' ' + ANNEE;
+      sel.appendChild(o);
+    });
+    sel.dataset.pret = '1';
+  }
+  sel.value = String(etat.moisCreation);
+  $('choixRatio').value = String(etat.partFonct);
+}
+
+function renderCas(r) {
+  const sel = $('choixCas');
+  if (!sel.dataset.pret) {
+    let h = '<option value="libre">Réglages libres</option>';
+    let groupe = null;
+    CASES.forEach(c => {
+      if (c.groupe !== groupe) {
+        if (groupe !== null) h += '</optgroup>';
+        groupe = c.groupe;
+        h += '<optgroup label="' + c.groupe + '">';
+      }
+      h += '<option value="' + c.id + '">' + c.nom + '</option>';
+    });
+    h += '</optgroup>';
+    sel.innerHTML = h;
+    sel.dataset.pret = '1';
+  }
+  sel.value = etat.casId;
+  const nom = nomCasCourant();
+  if (etat.casId === 'libre') {
+    $('texteCas').innerHTML = 'Réglages libres : l\'équipe, l\'apport et les autres paramètres sont à votre main.';
+  } else if (etat.casModifie) {
+    $('texteCas').innerHTML = '<span class="modifie">Réglages modifiés à partir du cas « ' + nom + ' »</span><br>' + texteCas(r);
+  } else {
+    $('texteCas').innerHTML = '<strong>Cas « ' + nom + ' »</strong><br>' + texteCas(r);
+  }
+}
+
+function puceStatut(part, objectif) {
+  if (part >= objectif - 1e-9) return 'vert';
+  if (part >= 0.7 - 1e-9) return 'ambre';
+  return 'orange';
+}
+
+function renderResultats() {
+  const r = resultatsCourants();
+  let somP = 0, somR = 0;
+  for (let i = 0; i < 5; i++) { somR += r.ressources[i]; somP += r.projets[i]; }
+  const kpis = [
+    ['Apport UPPA programme', fmt0(etat.apport * 5) + ' k€'],
+    ['Part projets programme', fmtPct(somP / somR, 1)],
+    ['Projets programme', fmt0(somP) + ' k€'],
+    ['Réserve fin ex. 5', fmt(r.solde[4]) + ' k€']
+  ];
+  $('kpis').innerHTML = kpis.map(k => '<div class="kpi"><div class="lib">' + k[0] + '</div><div class="val">' + k[1] + '</div></div>').join('');
+
+  const g = $('graphique');
+  g.innerHTML = '';
+  for (let i = 0; i < N; i++) {
+    const ligne = document.createElement('div');
+    ligne.className = 'grap-ligne';
+    ligne.dataset.i = i;
+    const res = r.ressources[i] || 1;
+    const segP = Math.max(0, r.projets[i] - r.reprise[i]) / res * 100;
+    const segR = r.reprise[i] / res * 100;
+    const segM = r.dotation[i] / res * 100;
+    const segF = r.fonct[i] / res * 100;
+    ligne.innerHTML =
+      '<div class="grap-etiquette">' + NOMS_EX(i) + (i >= 5 ? '<span class="etag-proj">projection</span>' : '') + '</div>' +
+      '<div class="grap-piste">' +
+      '<div class="seg projets" style="width:' + segP + '%"></div>' +
+      '<div class="seg reserve" style="width:' + segR + '%"></div>' +
+      '<div class="seg mise" style="width:' + segM + '%"></div>' +
+      '<div class="seg fonct" style="width:' + segF + '%"></div>' +
+      '<div class="ligne-obj" style="left:' + (r.objectif[i] * 100) + '%"></div>' +
+      '</div>' +
+      '<div><span class="puce ' + puceStatut(r.part[i], r.objectif[i]) + '"></span></div>' +
+      '<div class="grap-valeur">' + fmt0(r.ressources[i]) + '</div>' +
+      '<div class="grap-apport">Apport : ' + fmt0(etat.apport) + ' k€ · part projets ' + fmtPct(r.part[i], 1) + '</div>';
+    g.appendChild(ligne);
+  }
+
+  const echecs = [];
+  for (let i = 5; i < N; i++) if (r.part[i] < r.objectif[i] - 1e-9) echecs.push(i + 1);
+  $('phraseProjection').textContent = 'Projection ex. 6 et 7 : objectif ' +
+    (echecs.length === 0 ? 'tenu' : 'non tenu en ex. ' + echecs.join(' et ')) +
+    ', fonctionnement à ' + fmtPct(r.fonct[6] / r.ressources[6], 1) + ' en ex. 7, réserve de ' + fmt(r.solde[6]) + ' k€.';
+
+  const m = minimums();
+  $('minPlancher').innerHTML = 'Minimum sur le programme, plancher de 70 % : <span class="val">' +
+    (m.plancher === null ? 'Plancher de 70 % : non atteignable sous 2 000 k€ par an' : fmt0(m.plancher) + ' k€/an') + '</span>';
+  $('min80').innerHTML = 'Pour 80 % chaque année : <span class="val">' +
+    (m.pour80 === null ? 'non atteignable sous 2 000 k€ par an' : fmt0(m.pour80) + ' k€/an') + '</span>';
+
+  renderCas(r);
+}
+
+function toutRendre() {
+  renderScenario();
+  renderApport();
+  renderFondateurs();
+  renderEquipe();
+  renderAsdesr();
+  renderMecenat();
+  renderReserve();
+  renderCalendrier();
+  renderResultats();
+  sauverEtatCourant();
+}
+
+function modifier() {
+  if (etat.casId !== 'libre') etat.casModifie = true;
+  toutRendre();
+}
+
+/* ================= Infobulle ================= */
+const tooltip = $('tooltip');
+document.addEventListener('mousemove', ev => {
+  const ligne = ev.target.closest ? ev.target.closest('.grap-ligne') : null;
+  if (!ligne) { tooltip.style.display = 'none'; return; }
+  const i = parseInt(ligne.dataset.i, 10);
+  const r = resultatsCourants();
+  const dotRep = r.dotation[i] > 1e-9 ? ['Dotation réserve', fmt(r.dotation[i]) + ' k€'] : ['Reprise réserve', fmt(r.reprise[i]) + ' k€'];
+  tooltip.innerHTML =
+    '<div class="t">' + NOMS_EX(i) + (i >= 5 ? ' — projection' : '') + '</div>' +
+    '<div><span>Apport UPPA</span><span class="vt">' + fmt0(etat.apport) + '</span></div>' +
+    '<div><span>Fondateurs</span><span class="vt">' + fmt0(r.fondateurs[i]) + '</span></div>' +
+    '<div><span>Mécénat</span><span class="vt">' + fmt0(r.mecenat[i]) + '</span></div>' +
+    '<div><span>Subventions</span><span class="vt">' + fmt0(r.subventions[i]) + '</span></div>' +
+    '<div><span>Ressources</span><span class="vt">' + fmt0(r.ressources[i]) + '</span></div>' +
+    '<div><span>Masse salariale</span><span class="vt">' + fmt(r.masse[i]) + '</span></div>' +
+    '<div><span>Frais</span><span class="vt">' + fmt(r.frais[i]) + '</span></div>' +
+    '<div><span>ASDESR utilisée</span><span class="vt">' + fmt(r.asdUtilisee[i]) + '</span></div>' +
+    '<div><span>Fonctionnement</span><span class="vt">' + fmt(r.fonct[i]) + '</span></div>' +
+    '<div><span>' + dotRep[0] + '</span><span class="vt">' + dotRep[1] + '</span></div>' +
+    '<div><span>Solde de réserve</span><span class="vt">' + fmt(r.solde[i]) + '</span></div>' +
+    '<div><span>Part projets</span><span class="vt">' + fmtPct(r.part[i], 1) + '</span></div>';
+  tooltip.style.display = 'block';
+  tooltip.style.left = Math.min(ev.clientX + 14, window.innerWidth - 240) + 'px';
+  tooltip.style.top = Math.min(ev.clientY + 12, window.innerHeight - tooltip.offsetHeight - 10) + 'px';
+});
+
+/* ================= Modales ================= */
+const overlay = $('overlay');
+const modale = $('modale');
+function ouvrirModale(html) {
+  modale.innerHTML = '<button type="button" class="fermer">Fermer ✕</button>' + html;
+  overlay.classList.remove('cache');
+  modale.querySelector('.fermer').addEventListener('click', fermerModale);
+}
+function fermerModale() { overlay.classList.add('cache'); }
+overlay.addEventListener('click', ev => { if (ev.target === overlay) fermerModale(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') fermerModale(); });
+
+function modalePoste(cle) {
+  const T = TEXTES_POSTES[cle];
+  ouvrirModale('<h2>' + T.titre + '</h2>' + T.corps);
+}
+function modaleReperes() {
+  ouvrirModale('<h2>Repères de salaire par poste</h2>' + TEXTE_REPERES);
+}
+function modaleLevee() {
+  const r = resultatsCourants();
+  const eq = etpEffectifs();
+  let tab = '<table><tr><th>Exercice</th><th>Socle de la direction</th><th>Montée en charge des ETP mécénat</th><th>Total avant coefficient</th><th>Coefficient</th><th>Mécénat retenu</th></tr>';
+  for (let i = 0; i < N; i++) {
+    let prec = 0, monte = 0;
+    for (let j = 0; j <= i; j++) { const d = Math.max(0, eq.mec[j] - prec); prec = eq.mec[j]; monte += d * MONTEE[i - j]; }
+    const coef = COEFS_MECENAT[etat.mecenatCoef];
+    tab += '<tr><td>' + NOMS_EX(i) + '</td><td>' + fmt(SOCLE[i]) + '</td><td>' + fmt(monte) + '</td><td>' + fmt(SOCLE[i] + monte) + '</td><td>× ' + fmt(coef) + '</td><td>' + fmt0(r.mecenat[i]) + '</td></tr>';
+  }
+  tab += '</table>';
+  ouvrirModale('<h2>Comment est calculée la levée de fonds</h2>' + TEXTE_LEVEE_AVANT + tab + TEXTE_LEVEE_APRES);
+}
+
+function modaleEnregistrer() {
+  ouvrirModale(
+    '<h2>Enregistrer la configuration</h2>' +
+    '<p>Donnez un nom à la configuration courante (60 caractères au plus).</p>' +
+    '<input type="text" id="champNomConfig" maxlength="60" placeholder="Ex. : Comité de mars — central">' +
+    '<div class="actions"><button type="button" id="btnConfAnnuler">Annuler</button>' +
+    '<button type="button" id="btnConfValider" class="primaire">Enregistrer</button></div>');
+  const champ = $('champNomConfig');
+  champ.focus();
+  $('btnConfAnnuler').addEventListener('click', fermerModale);
+  const valider = () => {
+    const nom = champ.value.trim().slice(0, 60);
+    if (!nom) { champ.focus(); return; }
+    const configs = lireConfigs();
+    configs.unshift({ nom: nom, date: new Date().toISOString(), etat: JSON.parse(JSON.stringify(etat)) });
+    ecrireConfigs(configs);
+    fermerModale();
+  };
+  $('btnConfValider').addEventListener('click', valider);
+  champ.addEventListener('keydown', ev => { if (ev.key === 'Enter') valider(); });
+}
+
+function modaleConfigs() {
+  const configs = lireConfigs();
+  let html = '<h2>Configurations enregistrées</h2>';
+  if (configs.length === 0) {
+    html += '<p>Aucune configuration enregistrée pour le moment. Utilisez le bouton « Enregistrer ».</p>';
+  } else {
+    html += '<div id="listeConfigs">';
+    configs.forEach((c, idx) => {
+      const d = new Date(c.date);
+      const dateTxt = d.toLocaleDateString('fr-FR') + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      html += '<div class="conf"><span class="nom"></span><span class="date">' + dateTxt + '</span>' +
+        '<button type="button" data-action="charger" data-idx="' + idx + '">Charger</button>' +
+        '<button type="button" class="suppr" data-action="supprimer" data-idx="' + idx + '">Supprimer</button></div>';
+    });
+    html += '</div>';
+  }
+  ouvrirModale(html);
+  const noms = modale.querySelectorAll('.conf .nom');
+  for (let idx = 0; idx < noms.length; idx++) noms[idx].textContent = configs[idx].nom;
+  modale.querySelectorAll('button[data-action]').forEach(b => {
+    b.addEventListener('click', () => {
+      const idx = parseInt(b.dataset.idx, 10);
+      const configs2 = lireConfigs();
+      if (b.dataset.action === 'charger') {
+        etat = JSON.parse(JSON.stringify(configs2[idx].etat));
+        toutRendre();
+        fermerModale();
+      } else {
+        configs2.splice(idx, 1);
+        ecrireConfigs(configs2);
+        modaleConfigs();
+      }
+    });
+  });
+}
+
+/* ================= Textes des encarts ================= */
+const EFFET_APPORT = '<h3>Effet sur l\'apport</h3><p>Avec la règle 20/80, 1 k€ de coût chargé en plus demande environ 5 k€ de ressources en plus par an, multiplié par le nombre d\'ETP du poste.</p>';
+const TEXTES_POSTES = {
+  dir: {
+    titre: 'Direction — repères de salaire',
+    corps:
+      '<h3>1. Ce que le poste doit produire dans le modèle</h3>' +
+      '<p>La direction porte le socle de mécénat (15 à 95 k€ selon l\'exercice) et la gouvernance de la Fondation : relations avec l\'UPPA, les fondateurs et les mécènes, conseil d\'administration, montage des dossiers, suivi budgétaire. C\'est le poste qui conditionne la montée en charge de la levée de fonds.</p>' +
+      '<h3>2. Sources consultées</h3><ul>' +
+      '<li>Baromètre Tenzing et Carenews 2025 : directeur général 75,8 k€, directeur du développement 54,2 k€ (médianes brutes).</li>' +
+      '<li>Étude YourVoice et AFF 2023 : directeur du développement 52 à 55 k€, Île-de-France + 13 %.</li>' +
+      '<li>Michael Page 2027 : 54, 77 et 100 k€ en Île-de-France, − 15 % en Nouvelle-Aquitaine.</li>' +
+      '<li>Offres de fondations universitaires.</li></ul>' +
+      '<h3>3. Ajustements</h3><p>Taille de la structure (petite équipe), région (Pau : 13 à 15 % sous l\'Île-de-France), secteur (économie sociale et solidaire : environ − 9 %), date (inflation + 6 % de 2023 à 2026).</p>' +
+      '<h3>4. Fourchette retenue</h3><p>55 à 60 k€ brut par an, soit 77 à 84 k€ de coût employeur. Repère retenu : 57 k€ brut, environ 80 k€ chargé.</p>' +
+      '<h3>5. Du brut au coût employeur</h3><p>Le coût employeur ajoute au brut les charges patronales. Le coefficient brut → coût varie d\'environ 1,20 à 1,42 selon le niveau de salaire ; pour ce poste, il est proche de 1,40.</p>' +
+      EFFET_APPORT
+  },
+  mec: {
+    titre: 'Chargé·e de mécénat et communication — repères de salaire',
+    corps:
+      '<h3>1. Ce que le poste doit produire dans le modèle</h3>' +
+      '<p>Chaque ETP de mécénat apporte 35 k€ l\'année de son arrivée, puis 90 à 225 k€ les années suivantes (montée en charge). Le poste travaille sous la direction, qui porte le socle.</p>' +
+      '<h3>2. Sources consultées</h3><ul>' +
+      '<li>Baromètre Tenzing et Carenews 2025 : chargé de levée de fonds 35,5 k€, responsable mécénat 56,5 k€.</li>' +
+      '<li>Étude YourVoice et AFF 2023 : 35 k€.</li>' +
+      '<li>Offre de la Fondation Université et HUS de Strasbourg, novembre 2026 : 30 à 40 k€ brut.</li></ul>' +
+      '<h3>3. Ajustements</h3><p>Taille de la structure, région (Pau sous l\'Île-de-France), secteur (ESS), date (inflation entre 2023 et 2026).</p>' +
+      '<h3>4. Fourchette retenue</h3><p>36 à 42 k€ brut par an, soit 48 à 57 k€ de coût employeur. Repère retenu : 39 k€ brut, environ 52 k€ chargé.</p>' +
+      '<h3>5. Du brut au coût employeur</h3><p>Pour ce niveau de salaire, le coefficient brut → coût est d\'environ 1,33 à 1,36.</p>' +
+      EFFET_APPORT
+  },
+  asst: {
+    titre: 'Assistant·e administratif·ve et financier·e — repères de salaire',
+    corps:
+      '<h3>1. Ce que le poste doit produire dans le modèle</h3>' +
+      '<p>Appui de gestion sans encadrement : comptabilité, budgets, contrats, reporting. Coût de fonctionnement pur, qui ne lève pas de fonds mais sécurise l\'exécution. Mutualisation possible avec l\'UPPA.</p>' +
+      '<h3>2. Sources consultées</h3><ul>' +
+      '<li>Baromètre Tenzing et Carenews 2025 : comptable 33,5 k€, chargé de mission 30,2 k€.</li>' +
+      '<li>Offre associative d\'avril 2026 : 24 à 30 k€ par an.</li></ul>' +
+      '<h3>3. Ajustements</h3><p>Taille de la structure, région, secteur associatif, date. Un temps partagé avec l\'UPPA est envisageable.</p>' +
+      '<h3>4. Fourchette retenue</h3><p>28 à 32 k€ brut par an, soit 35 à 41 k€ de coût employeur. Repère retenu : 30 k€ brut, environ 38 k€ chargé.</p>' +
+      '<h3>5. Du brut au coût employeur</h3><p>Pour ce niveau de salaire, le coefficient brut → coût est d\'environ 1,25 à 1,30.</p>' +
+      EFFET_APPORT
+  }
+};
+const TEXTE_REPERES =
+  '<table><tr><th>Poste</th><th>Marché</th><th>Fourchette conseillée</th><th>Repère</th></tr>' +
+  '<tr><td>Directeur·rice</td><td>52 à 76 k€ brut</td><td>55 à 60 k€ brut, soit 77 à 84 k€ chargé</td><td>57 k€ brut (≈ 80 k€ chargé)</td></tr>' +
+  '<tr><td>Chargé·e mécénat</td><td>30 à 40 k€ brut</td><td>36 à 42 k€ brut, soit 48 à 57 k€ chargé</td><td>39 k€ brut (≈ 52 k€ chargé)</td></tr>' +
+  '<tr><td>Assistant·e</td><td>27 à 34 k€ brut</td><td>28 à 32 k€ brut, soit 35 à 41 k€ chargé</td><td>30 k€ brut (≈ 38 k€ chargé)</td></tr>' +
+  '<tr><td>Chargé de mission actuel</td><td>—</td><td>—</td><td>62 k€ chargé, coût réel du contrat en cours</td></tr></table>' +
+  '<h3>Lire les couleurs</h3><p><span class="cDans">● vert</span> : le coût employeur est dans la fourchette conseillée · <span class="cDessus">● orange</span> : au-dessus de la fourchette · <span class="cDessous">● ambre</span> : en dessous de la fourchette.</p>' +
+  '<h3>Pourquoi chaque millier d\'euros compte</h3>' +
+  '<p>Avec la règle 20/80, le mécénat ne finance le fonctionnement qu\'à 20 % : 1 k€ de coût employeur en plus demande donc environ 5 k€ de ressources en plus par an, multiplié par le nombre d\'ETP du poste. Sur un poste à 1 ETP, 3 k€ de salaire en plus représentent environ 15 k€ d\'apport supplémentaire par an. Les écarts de quelques milliers d\'euros sur un salaire se voient immédiatement dans l\'apport minimum affiché sous le graphique.</p>' +
+  '<h3>Rémunération variable</h3>' +
+  '<p>La charte de l\'AFF exclut le pourcentage sur les fonds levés. Une part variable éventuelle est plafonnée à 5 à 10 % du fixe et porte sur des objectifs collectifs.</p>' +
+  '<h3>Sources</h3><ul>' +
+  '<li>Baromètre Tenzing et Carenews 2025.</li>' +
+  '<li>Étude YourVoice et AFF 2023.</li>' +
+  '<li>Michael Page 2027 (Île-de-France et Nouvelle-Aquitaine).</li>' +
+  '<li>Offres de fondations universitaires, dont la Fondation Université et HUS de Strasbourg (novembre 2026).</li>' +
+  '<li>Offre associative d\'avril 2026.</li></ul>';
+const TEXTE_LEVEE_AVANT =
+  '<p>Le mécénat découle de l\'équipe : on ne lève que ce que l\'on a les moyens humains d\'aller chercher.</p>' +
+  '<ol>' +
+  '<li>La direction porte un <strong>socle</strong> de mécénat : 15, 30, 45, 60, 75, 85 puis 95 k€ selon l\'exercice.</li>' +
+  '<li>Chaque ETP de mécénat ajouté apporte, à partir de son année d\'arrivée, une <strong>montée en charge</strong> de 35, 90, 145, 180, 200, 215 puis 225 k€ ; un mi-temps apporte la moitié.</li>' +
+  '<li>Le total est multiplié par le <strong>coefficient</strong> du scénario : Prudent × 0,75, Central × 1, Optimiste × 1,2.</li>' +
+  '<li>Les <strong>subventions</strong> suivent leur propre trajectoire : 10, 25, 35, 45, 50, 55, 60 k€.</li>' +
+  '<li>Le mécénat ne finance le fonctionnement qu\'à hauteur de <strong>20 %</strong> ; le reste va aux projets.</li>' +
+  '</ol>' +
+  '<p>Mécénat calculé pour l\'équipe en cours :</p>';
+const TEXTE_LEVEE_APRES =
+  '<p style="margin-top:8px">La montée en charge s\'ajoute au socle à partir de l\'année d\'arrivée de chaque ETP et progresse ensuite avec lui. Le total est arrondi, puis multiplié par le coefficient.</p>';
+
+/* ================= Fonction de test console ================= */
+function testerSimulateur() {
+  const res = { tableauControle: true, cas: [], pour80: null, coutsAlternatifs: [], ecarts: [] };
+  const ATT = [280, 320, 370, 220, 240, 320, 170, 210, 260, 200, 180, 90];
+  const ATT_ALT = [300, 360, 420, 240, 290, 370, 190, 250, 310, 200, 180, 90];
+  const NOMS = ['UPPA seule · Bas', 'UPPA seule · Médian', 'UPPA seule · Haut', 'Sans ASDESR · Bas', 'Sans ASDESR · Médian', 'Sans ASDESR · Haut', '2 puis 3 fondateurs · Bas', '2 puis 3 fondateurs · Médian', '2 puis 3 fondateurs · Haut', 'Repli · UPPA seule', 'Repli · Sans ASDESR', 'Repli · 2 puis 3 fondateurs'];
+  const rCtrl = computeModele(etatDepuisCas(CASES[7]));
+  const attendu = {
+    masse: [71, 106, 106, 106, 106, 106, 106], frais: [22.8, 29.1, 29.1, 29.1, 29.1, 29.1, 29.1],
+    asdesr: [56.2, 73.9, 73.9, 26, 0, 0, 0], fonct: [37.6, 61.2, 61.2, 109.1, 135.1, 135.1, 135.1],
+    fondateurs: [80, 80, 120, 120, 120, 200, 200], mecenat: [15, 48, 90, 133, 165, 185, 203],
+    ressources: [315, 363, 455, 508, 545, 650, 673], dotation: [25.4, 11.4, 29.8, 0, 0, 0, 0],
+    reprise: [0, 0, 0, 7.5, 26.1, 5.1, 0.5], solde: [25.4, 36.8, 66.6, 59.1, 33.1, 28, 27.5]
+  };
+  const series = { masse: rCtrl.masse, frais: rCtrl.frais, asdesr: rCtrl.asdUtilisee, fonct: rCtrl.fonct, fondateurs: rCtrl.fondateurs, mecenat: rCtrl.mecenat, ressources: rCtrl.ressources, dotation: rCtrl.dotation, reprise: rCtrl.reprise, solde: rCtrl.solde };
+  Object.keys(attendu).forEach(cle => {
+    for (let i = 0; i < 7; i++) {
+      if (Math.abs(Math.round(series[cle][i] * 10) / 10 - attendu[cle][i]) > 0.11) {
+        res.tableauControle = false;
+        res.ecarts.push(cle + ' ex' + (i + 1) + ' : ' + series[cle][i].toFixed(2) + ' au lieu de ' + attendu[cle][i]);
+      }
+    }
+  });
+  CASES.forEach((c, i) => {
+    const m1 = recherchePlancher70(etatDepuisCas(c));
+    const e2 = etatDepuisCas(c);
+    e2.couts = { dir: 86.5, mec: 57, asst: 47 };
+    const m2 = recherchePlancher70(e2);
+    res.cas.push({ cas: NOMS[i], minimum: m1, attendu: ATT[i], conforme: m1 === ATT[i] });
+    res.coutsAlternatifs.push({ cas: NOMS[i], minimum: m2, attendu: ATT_ALT[i], conforme: m2 === ATT_ALT[i] });
+    if (m1 !== ATT[i]) res.ecarts.push(NOMS[i] + ' : plancher ' + m1 + ' au lieu de ' + ATT[i]);
+    if (m2 !== ATT_ALT[i]) res.ecarts.push(NOMS[i] + ' (coûts alt.) : plancher ' + m2 + ' au lieu de ' + ATT_ALT[i]);
+  });
+  res.pour80 = recherchePour80(etatDepuisCas(CASES[7]));
+  if (res.pour80 !== 180) res.ecarts.push('Pour 80 % (médian) : ' + res.pour80 + ' au lieu de 180');
+  console.table(res.cas);
+  console.table(res.coutsAlternatifs);
+  console.log('Tableau de contrôle du cas médian : ' + (res.tableauControle ? 'conforme' : 'ÉCARTS'));
+  console.log('Pour 80 % chaque année (cas médian) : ' + res.pour80 + ' k€/an (attendu 180)');
+  console.log(res.ecarts.length === 0 ? 'Toutes les valeurs de contrôle sont conformes.' : res.ecarts.length + ' écart(s) : ' + res.ecarts.join(' ; '));
+  return res;
+}
+window.testerSimulateur = testerSimulateur;
+window.__moteur = { computeModele: computeModele, recherchePlancher70: recherchePlancher70, recherchePour80: recherchePour80, coefBrut: coefBrut, CASES: CASES, etatDepuisCas: etatDepuisCas, SOCLE: SOCLE, MONTEE: MONTEE, SUBVENTIONS: SUBVENTIONS };
+
+/* ================= Écouteurs ================= */
+$('curseurApport').addEventListener('input', ev => { etat.apport = parseInt(ev.target.value, 10); modifier(); });
+$('valeurMembre').addEventListener('input', ev => {
+  const v = parseFloat(ev.target.value);
+  etat.valeurMembre = isFinite(v) && v >= 0 ? v : 0;
+  modifier();
+});
+$('grilleEquipe').addEventListener('click', ev => {
+  const c = ev.target.closest('.cellule');
+  if (!c) return;
+  const poste = c.dataset.poste;
+  const i = parseInt(c.dataset.i, 10);
+  const eq = etpEffectifs();
+  const courant = eq[poste][i];
+  const suivant = courant === 0 ? 0.5 : courant === 0.5 ? 1 : 0;
+  if ((poste === 'cm' || poste === 'dir') && etat.relais) {
+    if (!etat.surcharges) etat.surcharges = { cm: Array(7).fill(null), dir: Array(7).fill(null) };
+    etat.surcharges[poste][i] = suivant;
+  } else {
+    etat.equipe[poste][i] = suivant;
+  }
+  modifier();
+});
+$('choixPlafond').addEventListener('change', ev => { etat.plafond = parseFloat(ev.target.value); modifier(); });
+$('intReserve').addEventListener('click', ev => {
+  const b = ev.target.closest('button');
+  if (!b) return;
+  etat.reserve = b.dataset.val === 'avec';
+  modifier();
+});
+$('choixMois').addEventListener('change', ev => { etat.moisCreation = parseInt(ev.target.value, 10); modifier(); });
+$('choixRatio').addEventListener('change', ev => { etat.partFonct = parseFloat(ev.target.value); modifier(); });
+$('choixCas').addEventListener('change', ev => {
+  const id = ev.target.value;
+  if (id === 'libre') {
+    etat.casId = 'libre';
+    etat.casModifie = false;
+    toutRendre();
+  } else {
+    appliquerCas(CASES.find(x => x.id === id));
+    toutRendre();
+  }
+});
+$('btnEnregistrer').addEventListener('click', modaleEnregistrer);
+$('btnConfigs').addEventListener('click', modaleConfigs);
+$('lienReperes').addEventListener('click', modaleReperes);
+$('lienLevee').addEventListener('click', modaleLevee);
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.btn-aide');
+  if (b) modalePoste(b.dataset.poste);
+});
+
+/* ================= Démarrage ================= */
+(function demarrer() {
+  const sauvegarde = chargerEtatCourant();
+  if (sauvegarde) {
+    etat = sauvegarde;
+  } else {
+    appliquerCas(CASES.find(c => c.id === 'fondateurs-median'));
+  }
+  toutRendre();
+})();
+</script>
+</body>
+</html>
