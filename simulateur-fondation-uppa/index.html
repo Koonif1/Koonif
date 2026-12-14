@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fondation UPPA — Simulateur budgétaire</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f9;--card:#fff;--ink:#16325c;--txt:#2b2f36;--mute:#6b7280;--line:#e4e8ef;--fill:#eef1f6;--mag:#e6007e;--vio:#9260a0;--pink:#fce4f1;--fonct:#8a93a3;--ok:#2b8a3e;--ko:#e8590c;--sub:#a9b4c6;--bleu:#5d7fb3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--txt);font:14px/1.45 Calibri,Carlito,"Segoe UI",Arial,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--txt)}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{font-size:15px;letter-spacing:.06em;color:var(--ink);white-space:nowrap}
+.brand b{color:var(--mag)}
+.brand span{letter-spacing:0;color:var(--mute);margin-left:10px;font-size:13px}
+.hr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.tabs button{border:0;border-left:1px solid var(--line);background:none;padding:0 13px;height:30px;color:var(--txt)}
+.tabs button:first-child{border-left:0}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.ghost{background:none;border:1px solid var(--line);border-radius:7px;height:30px;padding:0 10px;color:var(--mute);font-size:13px}
+.ghost:hover{border-color:var(--sub);color:var(--ink)}
+.pop{position:relative}
+.pop>div{position:absolute;right:0;top:34px;z-index:40;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(22,50,92,.16);padding:10px;min-width:290px;max-width:94vw}
+.pop[hidden]>div{display:none}
+.pop h4{margin:2px 0 8px;font-size:13px;color:var(--ink)}
+.pop ul{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.pop li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pop li:last-child{border-bottom:0}
+.pop li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop .xpi{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:7px 8px}
+.pop .xpi:hover{background:var(--fill)}
+.pop .xpi b{display:block;color:var(--ink);font-size:13px}
+.pop .xpi small{color:var(--mute);font-size:12px;line-height:1.35;display:block}
+.pop input[type=text]{flex:1;min-width:0;height:30px;border:1px solid var(--line);border-radius:7px;padding:0 8px}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:7px;height:30px;padding:0 12px;font-size:13px}
+.btn:hover{background:#0f2445}
+main{flex:1;display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:12px;padding:12px 20px;max-width:1400px;width:100%;margin:0 auto;align-content:start}
+section.vue{display:none}
+section.vue.on{display:contents}
+.lev{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px 10px}
+.s2{grid-column:span 2}
+.ct{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;min-height:22px}
+.ct h2{font-size:13px;font-weight:700;color:var(--ink);margin:0}
+.ct h2 small{font-weight:400;color:var(--mute);font-size:12px}
+.ct .v{font-size:13px;color:var(--mute);white-space:nowrap}
+.ct .v b{font-size:15px;color:var(--ink)}
+.ct .v b.m{color:var(--mag)}
+.sm{font-size:12px;color:var(--mute);margin:6px 0 0;line-height:1.4}
+.sm b{color:var(--ink)}
+.lk{background:none;border:0;color:var(--ink);text-decoration:underline;padding:0;font-size:inherit}
+.yr7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.yr7 .h{font-size:11px;color:var(--mute);text-align:center}
+.yr7 input{width:100%;height:30px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:0 2px;background:var(--card);-moz-appearance:textfield;appearance:textfield}
+.yr7 input::-webkit-outer-spin-button,.yr7 input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.urow{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.ubig{font-size:26px;font-weight:700;color:var(--ink);min-width:5.2em;font-variant-numeric:tabular-nums}
+.ubig small{font-size:13px;color:var(--mute);font-weight:400}
+input[type=range]{flex:1;accent-color:var(--mag);min-width:60px}
+.lisw{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);flex:none}
+.sw{position:relative;display:inline-block;width:34px;height:20px;flex:none}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:0;background:var(--sub);border-radius:20px;transition:.15s;pointer-events:none}
+.sw span:before{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.15s}
+.sw input:checked+span{background:var(--mag)}
+.sw input:checked+span:before{transform:translateX(14px)}
+.grid-etp{display:grid;grid-template-columns:110px repeat(5,minmax(0,1fr));gap:3px 5px;align-items:center}
+.grid-etp .r{font-size:12.5px;color:var(--ink)}
+.grid-etp .r small{display:block;color:var(--mute);font-size:11px}
+.etp{height:30px;border:1px solid var(--line);border-radius:6px;background:var(--card);text-align:center;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.etp:hover{border-color:var(--mag)}
+.etp.off{color:var(--sub);background:var(--fill)}
+.sal3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.sc3{display:grid;gap:4px}
+.sc3 .sh{display:flex;align-items:baseline;gap:6px;font-size:12.5px;color:var(--mute)}
+.sc3 .sh b{color:var(--ink);font-variant-numeric:tabular-nums}
+.sc3 .sh b.in{color:var(--ok)}.sc3 .sh b.hi{color:var(--ko)}.sc3 .sh b.lo{color:#a87400}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-left:1px solid var(--line);background:none;padding:0 10px;height:28px;font-size:13px;color:var(--txt)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.seg.w{display:flex;width:100%}
+.dirw{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);margin-top:6px}
+.dirw .dl{flex:none;min-width:9.5em}
+.dirw b{color:var(--ink);min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
+.mbars{display:grid;gap:5px;margin-top:8px}
+.mbar2{display:grid;grid-template-columns:8.4em 1fr 4.6em;gap:6px;align-items:center;font-size:12px}
+.mbar2 .nm{color:var(--mute)}
+.mbar2 .bw{height:14px;background:var(--fill);border-radius:4px;overflow:hidden;display:flex}
+.mbar2 .bw i{display:block;height:100%}
+.mbar2 .vv{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.row3{display:flex;gap:14px;flex-wrap:wrap;margin-top:2px}
+.line{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mute)}
+.line select{height:30px;border:1px solid var(--line);border-radius:7px;background:var(--card);padding:0 6px}
+.out{display:grid;gap:10px;align-content:start}
+.verd{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:10px 12px}
+.verd.mid{border-left-color:#a87400}
+.verd.ko{border-left-color:var(--ko)}
+.verd .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);margin-top:5px;flex:none}
+.verd.mid .dot{background:#a87400}
+.verd.ko .dot{background:var(--ko)}
+.verd .t{font-weight:700;color:var(--ink);font-size:14px}
+.verd .s{font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.4}
+.verd .s b{color:var(--ink)}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kp>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:2px}
+.kp b{font-size:19px;color:var(--ink);font-variant-numeric:tabular-nums}
+.kp b.m{color:var(--mag)}
+.kp b small{font-size:12px;color:var(--mute);font-weight:400}
+.kp span{font-size:11.5px;color:var(--mute)}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.chh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink);font-weight:700;margin-bottom:6px}
+.lg{display:flex;gap:4px 12px;flex-wrap:wrap;font-weight:400;font-size:11.5px;color:var(--mute)}
+.lg span{display:inline-flex;align-items:center;gap:5px}
+.lg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.rows{display:grid;gap:5px}
+.rw{display:grid;grid-template-columns:5.2em 1fr 6.4em;gap:8px;align-items:center}
+.rw .lb{font-size:12.5px;color:var(--ink);font-weight:700}
+.rw .lb small{display:block;font-weight:400;color:var(--sub);font-size:10.5px}
+.rw .val{text-align:right;font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.rw.pj .lb{color:var(--sub)}
+.bw2{position:relative;height:24px;background:var(--fill);border-radius:5px;display:flex;gap:1px;overflow:visible}
+.bw2 .sg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5px;font-weight:700;overflow:hidden;white-space:nowrap;min-width:0}
+.bw2 .sg.pj{background:var(--ink)}
+.bw2 .sg.fc{background:var(--fonct)}
+.bw2 .sg.rp2{background:var(--bleu)}
+.bw2 .sg.hat{background:repeating-linear-gradient(45deg,var(--vio) 0 4px,var(--pink) 4px 8px);color:var(--ink)}
+.bw2 .sg.hat2{background:repeating-linear-gradient(45deg,var(--mag) 0 4px,var(--pink) 4px 8px);color:var(--ink)}
+.bw2 .lim{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.5px dashed var(--mute)}
+.bw2 .lim span{position:absolute;top:-14px;left:4px;font-size:10.5px;color:var(--mute);white-space:nowrap;font-weight:700}
+.rw .note{font-size:11px;color:var(--mute)}
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:#fff;font-size:12px;padding:7px 10px;border-radius:7px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:min(340px,86vw)}
+.tip[hidden]{display:none}
+.tip .h{font-weight:700;margin-bottom:3px}
+.tip .r{display:flex;justify-content:space-between;gap:14px}
+.tip .r span{color:#c9d4e4}
+.tip .r b{font-variant-numeric:tabular-nums}
+.foot2 p{font-size:12.5px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0}
+.foot2 b{color:var(--ink)}
+.dep .grid7{display:grid;grid-template-columns:8.4em repeat(7,minmax(0,1fr)) 3.8em;gap:0 4px;font-size:12px;line-height:1.3}
+.dep .grid7 span{text-align:center;font-variant-numeric:tabular-nums;padding:2px 0}
+.dep .grid7 .rl{text-align:left;color:var(--ink)}
+.dep .grid7 .hd{color:var(--mute)}
+.dep .grid7 .t{font-weight:700;color:var(--ink)}
+.dep .grid7 .pj{opacity:.55}
+.info{border:1px solid var(--line);border-radius:12px;padding:14px 18px;max-width:640px;background:var(--card);box-shadow:0 10px 30px rgba(22,50,92,.2);margin:auto}
+.info::backdrop{background:rgba(22,50,92,.35)}
+.info h3{margin:0 0 8px;color:var(--ink);font-size:15px}
+.info h4{margin:12px 0 4px;color:var(--ink);font-size:13px}
+.info p,.info li{font-size:13px;line-height:1.5;margin:6px 0}
+.info ul{margin:6px 0;padding-left:18px}
+.info table{border-collapse:collapse;font-size:12.5px;margin:8px 0;width:100%}
+.info th,.info td{border:1px solid var(--line);padding:4px 7px;text-align:left}
+/* --- Onglet Projets --- */
+.pjv{display:none;flex-direction:column;gap:10px;max-width:1400px;width:100%;margin:0 auto;padding:12px 20px}
+.pjv.on{display:flex}
+.pjg{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.lk2{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--txt);white-space:nowrap}
+.pjh{display:grid;grid-template-columns:26px minmax(0,1.5fr) minmax(0,1fr) 300px minmax(0,1.1fr) 26px;gap:8px;align-items:center;font-size:11px;color:var(--mute);padding:2px 0 5px;border-bottom:1px solid var(--line)}
+.pjh.envh{grid-template-columns:26px minmax(0,1.5fr) 300px 76px 26px}
+.pjh .ya{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;justify-items:center}
+.pjr{display:grid;grid-template-columns:26px minmax(0,1.5fr) minmax(0,1fr) 300px minmax(0,1.1fr) 26px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.pjr.env{grid-template-columns:26px minmax(0,1.5fr) 300px 76px 26px}
+.pjr .nm{width:100%;height:28px;border:1px solid transparent;border-radius:6px;background:transparent;padding:0 5px}
+.pjr .nm:hover,.pjr .nm:focus{border-color:var(--line);background:var(--card)}
+.pjr.env .nm{font-weight:700}
+.pjr .ya{display:grid;grid-template-columns:repeat(5,1fr) 18px;gap:4px}
+.pjr .ya input{width:100%;height:28px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:0 2px;-moz-appearance:textfield;appearance:textfield}
+.pjr .ya input::-webkit-outer-spin-button,.pjr .ya input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.pjr .cp{border:0;background:none;color:var(--sub);font-weight:700;font-size:15px;padding:0}
+.pjr .cp:hover{color:var(--mag)}
+.pjr .x{border:0;background:none;color:var(--sub);font-size:14px}
+.pjr .x:hover{color:var(--ko)}
+.pjr select{height:28px;border:1px solid var(--line);border-radius:6px;background:var(--card);width:100%;font-size:12px;padding:0 2px}
+.pjr .et{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pjr.rest{background:var(--fill);border-radius:6px;border-bottom:0;font-weight:700;color:var(--ink)}
+.pjr.rest .ya b{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.pjr .odot{width:12px;height:12px;border-radius:3px;justify-self:center}
+.pjr.off{opacity:.55}
+.pjr .ln{font-size:12px;color:var(--mute);border:1px solid transparent;background:transparent;height:28px;padding:0 5px;width:100%}
+.pjr .ln:hover,.pjr .ln:focus{border-color:var(--line);background:var(--card)}
+.fxw{overflow-x:auto}
+.fxw svg{display:block;width:100%;height:auto;min-width:760px}
+.fxl{font-size:13px;color:var(--txt);margin:6px 0 0;line-height:1.5}
+.fxl i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fxl b{color:var(--ink)}
+.fxe{font-size:13px;color:var(--mute);padding:20px 0;text-align:center;margin:0}
+/* --- Onglet Comparer --- */
+.cmpS{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cmps{border:1px solid var(--line);border-radius:9px;padding:9px 10px;display:grid;gap:6px;font-size:13px;align-content:start}
+.cmps.off{background:var(--bg);color:var(--mute)}
+.cmps .r1{display:flex;gap:6px;align-items:center}
+.cmps select{flex:1;min-width:0;height:32px;border:1px solid var(--line);border-radius:7px;background:var(--card);padding:0 6px}
+.cmps .r1 button{flex:none;height:32px;font-size:12px;padding:0 8px}
+.cmps .sy{font-size:12.5px;color:var(--mute);line-height:1.45;margin:0}
+.cmpw{overflow-x:auto}
+.cmpt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.cmpt th,.cmpt td{border-bottom:1px solid var(--line);padding:6px 9px;text-align:right;white-space:nowrap;font-weight:400}
+.cmpt th:first-child,.cmpt td:first-child{text-align:left}
+.cmpt thead th{color:var(--ink);font-weight:700}
+.cmpt tr.t td{font-weight:700;color:var(--ink);background:#f6f8fb}
+.cmg svg{display:block;width:100%;height:auto}
+.mbar button[aria-pressed=true]{background:var(--ko)}
+/* --- divers --- */
+.mfab{position:fixed;right:16px;bottom:16px;z-index:50}
+.qi{width:17px;height:17px;border-radius:50%;border:1px solid var(--line);background:var(--fill);color:var(--ink);font-size:11px;line-height:1;padding:0;flex:none}
+.qi:hover{border-color:var(--mag);color:var(--mag)}
+@media(max-width:980px){
+ main{grid-template-columns:1fr;padding:10px}
+ .lev{order:2}
+ .out{order:1}
+ .kp{grid-template-columns:repeat(2,1fr)}
+ .sal3{grid-template-columns:1fr}
+ .cmpS{grid-template-columns:1fr 1fr}
+ .pjh{display:none}
+ .pjr,.pjr.env{grid-template-columns:26px minmax(0,1fr) 26px;gap:4px 8px;padding:8px 0}
+ .pjr .ya{grid-column:2/3;grid-template-columns:repeat(5,1fr)}
+ .pjr .odot{grid-row:1}
+ .pjr .et{grid-column:2;text-align:left}
+ .pjr .cp{display:none}
+ .yr7{grid-template-columns:repeat(4,1fr)}
+ .grid-etp{grid-template-columns:96px repeat(5,1fr)}
+}
+@media print{
+ body{background:#fff}
+ header .hr,.lev,.mfab{display:none!important}
+ main{display:block;padding:0;max-width:none}
+ .c,.chart,.verd,.kp>div,.pjg{border-color:#bbb;box-shadow:none}
+ #vueProj,#vueCmp{display:none!important}
+}
+</style>
+</head>
+<body>
+<noscript><p style="margin:0;padding:16px;background:#fce4f1;color:#16325c"><b>Le simulateur a besoin de JavaScript.</b> Ouvrez ce fichier avec un navigateur (Chrome, Edge, Firefox ou Safari).</p></noscript>
+<header>
+ <div class="brand">FONDATION <b>UPPA</b><span>Simulateur budgétaire — programme ex. 1 à 5, projection ex. 6 et 7</span></div>
+ <div class="hr">
+  <div class="tabs" id="tabs">
+   <button data-v="sim" aria-pressed="true">Simulateur</button>
+   <button data-v="pj" aria-pressed="false">Projets et apport UPPA</button>
+   <button data-v="cmp" aria-pressed="false">Comparer</button>
+  </div>
+  <div class="pop" id="popCfg">
+   <button class="ghost" aria-haspopup="true">Configurations ▾</button>
+   <div hidden>
+    <h4>Configurations enregistrées</h4>
+    <div style="display:flex;gap:6px;margin-bottom:6px"><input type="text" id="cfgName" maxlength="60" placeholder="Nom de la configuration"><button class="btn" id="cfgSave">Enregistrer</button></div>
+    <p class="sm" id="cfgMsg" role="status"></p>
+    <ul id="cfgList"></ul>
+   </div>
+  </div>
+  <div class="pop" id="popXp">
+   <button class="ghost" aria-haspopup="true">Exporter ▾</button>
+   <div hidden>
+    <button class="xpi" data-x="pdf"><b>Synthèse en PDF</b><small>Une page : chiffres clés, hypothèses et tableau par exercice (impression du navigateur)</small></button>
+    <button class="xpi" data-x="png"><b>Diagramme en image (PNG)</b><small>Le diagramme de flux de l'onglet Projets, sur la période choisie</small></button>
+    <button class="xpi" data-x="csv"><b>Données en tableau (CSV)</b><small>Chiffres par exercice, ouvrable dans un tableur</small></button>
+    <p class="sm" id="xpMsg" role="status"></p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<!-- ============ ONGLET SIMULATEUR ============ -->
+<section class="vue on" id="vueSim">
+<main>
+ <div class="lev">
+  <section class="c s2">
+   <div class="ct"><h2>Apport de l'UPPA</h2><span class="v">moyenne ex. 1-5 : <b class="m" id="uAvg"></b></span></div>
+   <div class="urow">
+    <div class="ubig" id="uBig"></div>
+    <input type="range" id="uSlider" min="0" max="800" step="10" aria-label="Apport UPPA identique pour tous les exercices">
+   </div>
+   <div class="yr7" id="uGrid"></div>
+   <div class="lisw" style="margin-top:7px"><label for="lis">Surplus en réserve</label>
+    <label class="sw"><input type="checkbox" id="lis"><span></span></label>
+    <button class="qi" data-info="iLis" aria-label="Explication">?</button>
+   </div>
+  </section>
+
+  <section class="c s2">
+   <div class="ct"><h2>Membres fondateurs</h2><span class="v"><label for="mfVal">1 membre =</label> <input type="number" id="mfVal" min="0" step="5" style="width:64px;height:28px;border:1px solid var(--line);border-radius:6px;text-align:right;padding:0 4px"> k€/an</span></div>
+   <div class="yr7" id="mfGrid"></div>
+   <p class="sm" id="mfLinkNote" hidden></p>
+  </section>
+
+  <section class="c s2">
+   <div class="ct"><h2>Équipe salariée <small>· clic sur une case : ½, 1, vide</small></h2><span class="v">masse salariale : <b id="tVal"></b></span></div>
+   <div class="grid-etp" id="teamGrid"></div>
+   <div class="sal3">
+    <div class="sc3"><div class="sh"><span>Direction</span><b id="cDir"></b></div><input type="range" id="sDir" min="70" max="103" step="0.5"></div>
+    <div class="sc3"><div class="sh"><span>Mécénat</span><b id="cMec"></b></div><input type="range" id="sMec" min="42" max="62" step="0.5"></div>
+    <div class="sc3"><div class="sh"><span>Assistant·e</span><b id="cAss"></b></div><input type="range" id="sAss" min="33" max="50" step="0.5"></div>
+   </div>
+   <p class="sm">Coût annuel employeur par poste. Le chargé de mission (poste actuel) reste à 62 k€ jusqu'à la bascule vers la direction. <button class="lk" data-info="iSal">Repères de salaire</button></p>
+  </section>
+
+  <section class="c s2">
+   <div class="ct"><h2>ASDESR <small>salaires + frais</small></h2><span class="v">utilisée : <b id="aVal"></b></span></div>
+   <div class="seg w" id="asdSeg">
+    <button data-v="Haut">Haut</button><button data-v="Médian">Médian</button><button data-v="Bas">Bas</button><button data-v="Sans">Sans</button>
+   </div>
+   <div class="dirw"><span class="dl">Salaires ASDESR</span><input type="range" id="capA" min="0" max="100" step="5"><b id="capV"></b><button class="qi" data-info="iAsd" aria-label="Explication">?</button></div>
+   <div class="dirw"><span class="dl">Report</span>
+    <label class="sw"><input type="checkbox" id="repA"><span></span></label>
+    <button class="qi" data-info="iRep" aria-label="Explication">?</button>
+    <b id="repV" style="flex:1;text-align:left"></b>
+   </div>
+   <div class="mbars" id="asdMini"></div>
+  </section>
+
+  <section class="c s2">
+   <div class="ct"><h2>Mécénat et subventions</h2><span class="v" id="rVal"></span></div>
+   <div class="seg w" id="ressSeg">
+    <button data-v="A75">Prudent</button><button data-v="A">Central</button><button data-v="A120">Optimiste</button>
+   </div>
+   <div class="mbars" id="rMini"></div>
+   <p class="sm">Le mécénat découle de l'équipe : la direction porte un socle (15 k€ en ex. 1, jusqu'à 95 k€ en ex. 7) et chaque chargé·e mécénat ajoute une courbe (35, 90, 145, 180, 200, 215 puis 225 k€). Le niveau multiplie le total par 0,75, 1 ou 1,2. Les subventions s'ajoutent : 10 à 60 k€. <button class="lk" data-info="iMec">Comment c'est calculé ?</button></p>
+  </section>
+
+  <section class="c s2">
+   <div class="ct"><h2>Calendrier et objectif</h2><span class="v" id="rsvTxt"></span></div>
+   <div class="row3">
+    <div class="line"><label for="mois">Création</label><select id="mois"></select></div>
+    <div class="line"><label for="part">Fonct. / projets</label><select id="part"></select></div>
+    <div class="line"><label for="rsv">Réserve</label>
+     <label class="sw"><input type="checkbox" id="rsv"><span></span></label>
+     <button class="qi" data-info="iRsv" aria-label="Explication">?</button>
+    </div>
+   </div>
+  </section>
+ </div>
+
+ <section class="out" aria-live="polite">
+  <div class="verd" id="verd"><span class="dot"></span><div><div class="t" id="vt"></div><div class="s" id="vs"></div></div></div>
+  <div class="kp">
+   <div><b class="m" id="k1"></b><span>Apport UPPA, programme</span></div>
+   <div><b id="k2"></b><span>Part projets, programme</span></div>
+   <div><b id="k3"></b><span>Projets, programme</span></div>
+   <div><b id="k4"></b><span>Réserve fin ex. 5</span></div>
+  </div>
+  <div class="chart">
+   <div class="chh"><span>Répartition des ressources de chaque exercice</span>
+    <span class="lg"><span><i style="background:var(--ink)"></i>Projets</span><span id="lgRp" hidden><i style="background:var(--bleu)"></i>Projets payés par la réserve</span><span id="lgDs" hidden><i style="background:repeating-linear-gradient(45deg,var(--mag) 0 3px,var(--pink) 3px 6px)"></i>Réserve : surplus d'apport</span><span id="lgD" hidden><i style="background:repeating-linear-gradient(45deg,var(--vio) 0 3px,var(--pink) 3px 6px)"></i>Mis en réserve</span><span><i style="background:var(--fonct)"></i>Fonctionnement</span><span><i style="width:0;border-left:1.5px dashed var(--mute);border-radius:0"></i>Limite des ressources</span></span>
+   </div>
+   <div class="rows" id="rows"></div>
+  </div>
+  <div class="foot2"><p id="need"></p></div>
+  <section class="c dep">
+   <div class="ct"><h2>Charges de fonctionnement <small>après ASDESR, k€</small></h2><span class="v"><button class="lk" data-info="iDep">détail</button></span></div>
+   <div class="grid7" id="dGrid"></div>
+   <p class="sm" id="dNote"></p>
+  </section>
+ </section>
+</main>
+</section>
+
+<!-- ============ ONGLET PROJETS ============ -->
+<section class="pjv" id="vueProj">
+ <div class="pjg">
+  <div class="ct"><h2>Enveloppes de l'université</h2><label class="lk2"><input type="checkbox" id="pjLink"> Lier au simulateur</label></div>
+  <div class="pjh envh"><span></span><span>Enveloppe</span><span class="ya"><i>Ex. 1</i><i>Ex. 2</i><i>Ex. 3</i><i>Ex. 4</i><i>Ex. 5</i></span><span style="text-align:right">Total</span><span></span></div>
+  <div id="envList"></div>
+  <button class="ghost" id="envAdd" style="margin-top:8px">+ Ajouter une enveloppe</button>
+  <p class="sm">Montants en k€ par exercice. Avec « Lier au simulateur », l'apport UPPA du simulateur devient la somme des enveloppes ; les exercices 6 et 7 reprennent le montant de l'exercice 5.</p>
+ </div>
+ <div class="pjg">
+  <div class="ct"><h2>Membres fondateurs</h2><span class="v" id="mfTxt"></span><label class="lk2"><input type="checkbox" id="mfLink"> Lier au simulateur</label></div>
+  <div class="pjh envh"><span></span><span>Membre fondateur</span><span class="ya"><i>Ex. 1</i><i>Ex. 2</i><i>Ex. 3</i><i>Ex. 4</i><i>Ex. 5</i></span><span style="text-align:right">Total</span><span></span></div>
+  <div id="mfList"></div>
+  <button class="ghost" id="mfAdd" style="margin-top:8px">+ Ajouter un membre fondateur</button>
+  <p class="sm">Avec « Lier au simulateur », les apports des membres fondateurs du simulateur sont remplacés par la somme de ce tableau.</p>
+ </div>
+ <div class="pjg">
+  <div class="ct"><h2>Projets soutenus par la Fondation</h2><span class="v" id="pjTxt"></span></div>
+  <div class="pjh"><span></span><span>Projet</span><span>Orientation</span><span class="ya"><i>Ex. 1</i><i>Ex. 2</i><i>Ex. 3</i><i>Ex. 4</i><i>Ex. 5</i></span><span>Ligne budgétaire UPPA</span><span></span></div>
+  <div class="pjr rest" id="pjRest"><span></span><span>Reste à répartir<small style="display:block;font-weight:400;color:var(--mute);font-size:12px">ressources de l'exercice non affectées à un projet</small></span><span></span><div class="ya"><label><span></span><b></b></label><label><span></span><b></b></label><label><span></span><b></b></label><label><span></span><b></b></label><label><span></span><b></b></label></div><b class="et"></b><span></span></div>
+  <div id="pjList"></div>
+  <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+   <button class="ghost" id="pjAdd">+ Ajouter un projet</button>
+   <button class="ghost" id="pjReset">Rétablir la liste d'origine</button>
+  </div>
+  <p class="sm">Cochez un projet pour le retenir, choisissez son orientation et indiquez son montant pour chaque exercice (en k€). Le reste à répartir est ce qui n'est ni fonctionnement, ni mise en réserve, ni projet retenu ; un montant saisi au-delà est ramené à ce reste. Le bouton » recopie le montant de l'exercice 1 sur les quatre suivants.</p>
+ </div>
+ <div class="pjg">
+  <div class="ct"><h2>Des financements aux projets</h2>
+   <div class="seg" id="fxPer"><button data-p="0">Ex. 1</button><button data-p="1">Ex. 2</button><button data-p="2">Ex. 3</button><button data-p="3">Ex. 4</button><button data-p="4">Ex. 5</button><button data-p="P" aria-pressed="true">Programme</button></div>
+  </div>
+  <div class="fxw" id="fxW"></div>
+  <p class="fxl" id="fxLeg"></p>
+  <p class="sm">Montants en k€ sur la période choisie. À gauche, les ressources (apport UPPA et enveloppes, membres fondateurs, mécénat, subventions). Au centre, la Fondation. À droite, les projets par orientation, le fonctionnement (équipe et frais), la réserve et le non affecté. L'ASDESR est fléchée directement vers l'équipe et les frais. La largeur d'un flux est proportionnelle à son montant ; survolez un élément pour le détail.</p>
+ </div>
+</section>
+
+<!-- ============ ONGLET COMPARER ============ -->
+<section class="pjv" id="vueCmp">
+ <div class="pjg">
+  <div class="ct"><h2>Comparer des situations</h2></div>
+  <p class="sm" style="margin:0 0 8px">Quatre colonnes : la situation en cours, des situations figées (« Figer » garde une copie de vos réglages actuels) ou des configurations enregistrées.</p>
+  <div class="cmpS" id="cmpS"></div>
+ </div>
+ <div class="pjg"><div class="ct"><h2>Résultats</h2></div><div class="cmpw" id="cmpT"></div></div>
+ <div class="pjg"><div class="ct"><h2>Part des projets par exercice</h2></div><div id="cmpG"></div></div>
+</section>
+
+<div class="tip" id="tip" hidden></div>
+
+<dialog class="info" id="dlg">
+ <button class="ghost" id="dlgX" style="float:right">Fermer</button>
+ <div id="dlgC"></div>
+</dialog>
+
+<script>
+'use strict';
+/* ================= MODÈLE ================= */
+const NY=7, PG=5, YRS=Array.from({length:NY},(_,i)=>i), P5=YRS.slice(0,PG);
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const ROLES=[
+ {k:'cm',n:'Chargé de mission',sub:'actuel, 62 k€ fixe',c:62},
+ {k:'dir',n:'Direction',sub:'coût réglable',c:80},
+ {k:'mec',n:'Chargé·e mécénat',sub:'et communication',c:52},
+ {k:'ass',n:'Assistant·e',sub:'admin. et financier·e',c:38}];
+const ASD_NIV=['Haut','Médian','Bas','Sans'];
+const ASD_SAL={Haut:[141,120,94,73,0,0,0],'Médian':[141,105,82,64,0,0,0],Bas:[141,90,70,55,0,0,0],Sans:[0,0,0,0,0,0,0]};
+const ASD_FR={Haut:[20,5,5,5,0,0,0],'Médian':[20,4,5,4,0,0,0],Bas:[20,4,4,3,0,0,0],Sans:[0,0,0,0,0,0,0]};
+const SOCLE=10, TX_GES=.09, TX_DEP=.09;
+const MEC_SOCLE=[15,30,45,60,75,85,95], MEC_COURBE=[35,90,145,180,200,215,225];
+const SUBV_AUTO=[10,25,35,45,50,55,60];
+const FACT={'A75':.75,'A':1,'A120':1.2};
+const padNom=(a)=>{const b=a.slice();while(b.length<NY)b.push(Math.round(b[b.length-1]*1.1));return b};
+const MECENAT_N={H:padNom([15,48,90,133,165,185,203]),P:padNom([15,30,45,60,75,85,95]),C:padNom([15,30,80,150,220,265,295]),D:padNom([15,65,135,205,255,285,310]),Vigilant:padNom([10,25,45,70,90]),Raisonnable:padNom([15,45,90,235.89,324.52]),Ambitieux:padNom([32,84,148,202,324])};
+const SUBV_N={H:padNom([10,25,35,45,50,55,60]),P:padNom([10,25,35,45,50,55,60]),C:padNom([10,25,35,45,50,55,60]),D:padNom([10,25,35,45,50,55,60]),Vigilant:padNom([5,10,20,25,30]),Raisonnable:padNom([10,25,35,45,50]),Ambitieux:padNom([15,35,60,80,100])};
+const ORI={T:['Transitions','#a583b4'],M:['Mutation des ressources du territoire','#e466a9'],V:['Vie étudiante','#6c93c8']};
+const PJ0=[
+ {n:'Académie du sous-sol',o:'M',m:'Projet structuré : co-portage annoncé',on:false},
+ {n:'Chaires partenariales sur les transitions',o:'T',m:'Dispositif existant à relayer',on:false},
+ {n:'Académie des talents et bourses',o:'V',m:'Dispositif existant ; appel annuel',on:false},
+ {n:'Prématuration et entrepreneuriat étudiant (fonds Étincelles)',o:'M',m:'Fonds à créer',on:false},
+ {n:'Science avec et pour la société',o:'T',m:'Actions existantes',on:false},
+ {n:'Vie étudiante, solidarité et santé',o:'V',m:'Note MSSU et étude du lieu ressource en 2027',on:false},
+ {n:'Accessibilité et inclusion',o:'V',m:'Schéma directeur handicap en renouvellement',on:false},
+ {n:'Observatoire des Pyrénées et environnement',o:'T',m:'Observatoire à pérenniser ; chaire UNESCO en projet',on:false},
+ {n:'Patrimoine et territoire',o:'M',m:'Projets de recherche en cours',on:false},
+ {n:'FabLabs de la Côte basque',o:'V',m:'Expérimenté dans Irekia ; Learning Center livré en 2027',on:false}];
+const z5=()=>[0,0,0,0,0];
+const pad7=(a)=>{const b=(a||[]).slice(0,NY).map(v=>+v||0);while(b.length<NY)b.push(b.length?b[b.length-1]:0);return b};
+function proRata(mois){
+ const m0=YRS.map(i=>2027*12+mois+12*i), anr=YRS.map(j=>2026*12+7+12*j);
+ const chev=YRS.map(i=>YRS.map(j=>Math.max(0,Math.min(anr[j]+12,m0[i]+12)-Math.max(anr[j],m0[i]))));
+ const finBas=2027*12+8+1;
+ const cm=YRS.map(i=>Math.max(0,Math.min(m0[i]+12,finBas)-m0[i])/12);
+ const dir=YRS.map(i=>Math.max(0,m0[i]+12-Math.max(m0[i],finBas))/12);
+ const cEnd=2026*12+7+12*4;
+ const inC=YRS.map(i=>Math.max(0,Math.min(m0[i]+12,cEnd)-m0[i])/12);
+ return {chev,cm,dir,inC};
+}
+function mecAuto(etp,niv){
+ const co=[];let prev=0;
+ return etp.map((v,i)=>{
+  const d=(+v||0)-prev;prev=+v||0;
+  if(d>0)co.push({j:i,q:d});
+  else{let r=-d;while(r>1e-9&&co.length){const c=co[co.length-1],t=Math.min(r,c.q);c.q-=t;r-=t;if(c.q<=1e-9)co.pop()}}
+  let v2=MEC_SOCLE[i];for(const c of co)v2+=c.q*MEC_COURBE[i-c.j];
+  return Math.round(v2*FACT[niv]);
+ });
+}
+function calc(p){
+ const pr=proRata(p.mois);
+ const cost={cm:62,dir:p.cost.dir,mec:p.cost.mec,ass:p.cost.ass};
+ const sal=YRS.map(i=>ROLES.reduce((a,r)=>a+(p.etp[r.k][i]||0)*cost[r.k],0));
+ const frais=sal.map(s=>SOCLE+(TX_GES+TX_DEP)*s);
+ const aS=YRS.map(i=>YRS.reduce((a,j)=>a+ASD_SAL[p.asd][j]*pr.chev[i][j],0)/12);
+ const aF=YRS.map(i=>YRS.reduce((a,j)=>a+ASD_FR[p.asd][j]*pr.chev[i][j],0)/12);
+ const cap=Math.max(0,Math.min(1,+p.cap));
+ const uS=[],uF=[],nu=[],pool=[];let pS=0;
+ for(let i=0;i<NY;i++){
+  const cS=cap*sal[i],cC=cS*pr.inC[i],fC=frais[i]*pr.inC[i];
+  const bS=Math.min(aS[i],cC),bF=Math.min(aF[i],fC);
+  const un=Math.max(0,aS[i]-cC)+Math.max(0,aF[i]-fC);nu.push(un);
+  const r1=Math.min(Math.max(0,(pr.inC[i]>0?cS:0)-bS),pS);
+  pS=pS-r1+(+p.rep||0)*un;
+  uS.push(bS+r1);uF.push(bF);pool.push(pS);
+ }
+ const asd=YRS.map(i=>uS[i]+uF[i]);
+ const brut=YRS.map(i=>sal[i]+frais[i]), fonct=YRS.map(i=>brut[i]-asd[i]);
+ let mec,sub;
+ if(FACT[p.ress]){mec=mecAuto(p.etp.mec||[],p.ress);sub=SUBV_AUTO.slice()}
+ else{mec=(MECENAT_N[p.ress]||MECENAT_N.P).slice();sub=(SUBV_N[p.ress]||SUBV_N.P).slice()}
+ const mfk=p.mfkO?p.mfkO.map(v=>+v||0):p.mf.map(n=>n*p.mfVal);
+ const hors=YRS.map(i=>mfk[i]+mec[i]+sub[i]);
+ const res=YRS.map(i=>hors[i]+p.uppa[i]);
+ const proj=YRS.map(i=>res[i]-fonct[i]);
+ const part=YRS.map(i=>res[i]?fonct[i]/res[i]:0);
+ return {pr,sal,frais,brut,asd,asdS:uS,asdF:uF,asdNu:nu,asdPool:pool,asdDispo:YRS.map(i=>aS[i]+aF[i]),fonct,mfk,mec,sub,hors,res,proj,part};
+}
+function reserve(res,fonct,plaf,on){
+ const dot=[],rep=[],stock=[],share=[];let s=0;
+ for(let i=0;i<res.length;i++){
+  const rest=res[i]-fonct[i];
+  const d=on?Math.max(0,rest-plaf*res[i]):0;
+  const r=on&&i>0?Math.min(Math.max(0,plaf*res[i]-rest),s):0;
+  s+=d-r;dot.push(d);rep.push(r);stock.push(s);
+  share.push(res[i]?(rest-d+r)/res[i]:0);
+ }
+ return {dot,rep,stock,share};
+}
+/* ================= ÉTAT ================= */
+function preset(sc,mois=3){
+ const p=proRata(mois);
+ const E={
+  Prudent:{cm:[1,1,1,1,1],dir:[0,0,0,0,0],mec:[0,0,0,0,0],ass:[0,0,0,0,0]},
+  Central:{cm:p.cm,dir:p.dir,mec:[0,0,1,1,1],ass:[0,0,0,0,0]},
+  'Développement':{cm:p.cm,dir:p.dir,mec:[0,1,1,1,1],ass:[0,0,0,.5,.5]},
+  Vigilant:{cm:[0,0,0,0,0],dir:[0,0,0,1,1],mec:[0,0,0,0,0],ass:[0,0,0,0,0]},
+  Raisonnable:{cm:p.cm,dir:p.dir,mec:[0,0,0,1,1],ass:[0,0,0,0,0]},
+  Ambitieux:{cm:p.cm,dir:p.dir,mec:[0,1,1,1,1],ass:[0,0,.5,.5,.5]}}[sc];
+ const RS={Prudent:'P',Central:'C','Développement':'D',Vigilant:'Vigilant',Raisonnable:'Raisonnable',Ambitieux:'Ambitieux'};
+ const MF={Prudent:[2,2,2,2,2],Central:[2,2,3,3,3],'Développement':[3,3,4,4,4],Vigilant:[2,2,2,2,2],Raisonnable:[2,2,3,3,3],Ambitieux:[3,3,4,4,4]};
+ const ASD={Prudent:'Haut',Central:'Haut','Développement':'Haut',Vigilant:'Sans',Raisonnable:'Médian',Ambitieux:'Haut'};
+ const etp={};for(const k in E)etp[k]=pad7(E[k]);
+ return {etp,mf:pad7(MF[sc]),asd:ASD[sc],ress:RS[sc]};
+}
+function pjDef(){return {link:false,mfLink:false,env:[{n:'Enveloppe UPPA',ay:z5()}],mfs:[{n:'',ay:z5()}],rows:JSON.parse(JSON.stringify(PJ0))}}
+function fresh(sc){
+ const p=preset(sc);
+ return {sc,uppa:[300,300,300,300,300,300,300],mf:p.mf,mfVal:40,etp:p.etp,asd:p.asd,ress:p.ress,mois:3,part:.2,rsv:true,cost:{dir:80,mec:52,ass:38},rep:0,cap:.65,lis:false,pj:pjDef()};
+}
+const LS='fondUPPA.v1';
+let st;
+try{st=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!st||!st.etp||!Array.isArray(st.uppa))st=fresh('Central');
+(function norm(){
+ const f=fresh('Central');
+ for(const k in f)if(st[k]==null)st[k]=f[k];
+ for(const k in f.etp)if(!Array.isArray(st.etp[k]))st.etp[k]=f.etp[k];
+ st.uppa=pad7(st.uppa);st.mf=pad7(st.mf);
+ for(const k in st.etp)st.etp[k]=pad7(st.etp[k]);
+ if(!ASD_SAL[st.asd])st.asd='Haut';
+ if(!FACT[st.ress]&&!MECENAT_N[st.ress])st.ress='A';
+ if(!st.pj||!Array.isArray(st.pj.rows))st.pj=pjDef();
+ if(!Array.isArray(st.pj.env))st.pj.env=pjDef().env;
+ if(!Array.isArray(st.pj.mfs))st.pj.mfs=pjDef().mfs;
+ st.pj.rows.forEach(r=>{if(!Array.isArray(r.ay))r.ay=z5();if(!ORI[r.o])r.o='T'});
+ st.pj.env.forEach(e=>{if(!Array.isArray(e.ay))e.ay=z5()});
+ st.pj.mfs.forEach(m=>{if(!Array.isArray(m.ay))m.ay=z5()});
+ if(!(st.part>0&&st.part<1))st.part=.2;
+ if(!(st.mois>=1&&st.mois<=12))st.mois=3;
+ if(!(st.mfVal>=0))st.mfVal=40;
+ if(!st.cost)st.cost={dir:80,mec:52,ass:38};
+ st.cost.dir=Math.min(103,Math.max(70,+st.cost.dir||80));
+ st.cost.mec=Math.min(62,Math.max(42,+st.cost.mec||52));
+ st.cost.ass=Math.min(50,Math.max(33,+st.cost.ass||38));
+ st.cap=Math.min(1,Math.max(0,+st.cap||.65));
+ st.rep=+st.rep||0;st.lis=!!st.lis;st.rsv=!!st.rsv;
+})();
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}};
+
+/* ================= MOTEUR APPLIQUÉ ================= */
+const $=id=>document.getElementById(id);
+const nf=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0}),n1=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1});
+const k=v=>nf.format(Math.round(+v||0)), pc=v=>n1.format((+v||0)*100)+' %', esc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const sum=a=>a.reduce((x,y)=>x+(+y||0),0);
+let R,LZ,RV,tg,ok,mid,SC,flat,flat70,sugg;
+function run(){
+ for(const key of ['uppa','mf'])st[key]=pad7(st[key]);
+ for(const key of ['cm','dir','mec','ass'])st.etp[key]=pad7(st.etp[key]);
+ if(st.pj.mfLink){const T=P5.map(j=>sum(st.pj.mfs.map(m=>+m.ay[j]||0)));st.mfkO=YRS.map(i=>T[Math.min(i,PG-1)])}else delete st.mfkO;
+ if(st.pj.link){const T=P5.map(j=>sum(st.pj.env.map(e=>+e.ay[j]||0)));st.uppa=YRS.map(i=>T[Math.min(i,PG-1)])}
+ const avg=sum(st.uppa.slice(0,PG))/PG;
+ LZ={dot:YRS.map(()=>0),ue:st.uppa.slice(),rep:YRS.map(()=>0),stock:YRS.map(()=>0),use:YRS.map(()=>0),avg};
+ if(st.lis)YRS.forEach(i=>{const d=Math.max(0,st.uppa[i]-LZ.avg);LZ.dot[i]=d;LZ.ue[i]=st.uppa[i]-d});
+ const plaf=1-st.part;
+ R=calc({...st,uppa:LZ.ue,plaf});
+ RV=reserve(R.res,R.fonct,plaf,st.rsv);
+ if(st.lis){let z=0;YRS.forEach(i=>{
+  z+=LZ.dot[i];
+  const res=R.res[i],sh=Math.max(0,plaf*res-(res-R.fonct[i]-RV.dot[i]+RV.rep[i])),lr=Math.min(z,sh);
+  z-=lr;const own=Math.min(lr,LZ.dot[i]);
+  LZ.dot[i]-=own;LZ.rep[i]=lr-own;LZ.stock[i]=z;LZ.use[i]=lr;
+  RV.rep[i]+=lr;if(res>0)RV.share[i]+=lr/res;
+ })}
+ tg=st.rsv?Math.min(1-st.part,plaf):1-st.part;
+ const eps=5e-4;
+ ok=YRS.map(i=>RV.share[i]>=tg-eps&&R.fonct[i]<=st.part*R.res[i]+RV.rep[i]+eps*Math.max(1,R.res[i])&&R.fonct[i]<=Math.max(0,LZ.ue[i])+R.mfk[i]+R.sub[i]+.2*R.mec[i]+eps);
+ mid=YRS.map(i=>!ok[i]&&RV.share[i]>=.7-eps&&R.res[i]>0);
+ SC=Math.max(1,...YRS.map(i=>R.res[i]>0?Math.max(R.res[i]+LZ.dot[i]+RV.rep[i],R.fonct[i]+RV.rep[i]+LZ.dot[i])/R.res[i]:1));
+ const okY=(u,i)=>{const res=R.hors.map((h,j)=>h+u[j]),rv=reserve(res,R.fonct,plaf,st.rsv);return rv.share[i]>=tg-eps&&R.fonct[i]<=st.part*res[i]+rv.rep[i]+eps*Math.max(1,res[i])&&R.fonct[i]<=Math.max(0,u[i])+R.mfk[i]+R.sub[i]+.2*R.mec[i]+eps};
+ sugg=(()=>{const u=[...LZ.ue];for(let i=0;i<NY;i++){if(okY(u,i))continue;let lo=u[i],hi=Math.max(lo,10);while(hi<20000){u[i]=hi;if(okY(u,i))break;lo=hi;hi*=2}while(hi-lo>10){const m=Math.ceil((lo+hi)/20)*10;if(m>=hi)break;u[i]=m;if(okY(u,i))hi=m;else lo=m}u[i]=Math.ceil(hi/10)*10}return u})();
+ const okAll=v=>P5.every(i=>okY(YRS.map(()=>v),i));
+ flat=null;{let lo=0,hi=10;if(okAll(0))flat=0;else{while(hi<=2000&&!okAll(hi)){lo=hi;hi*=2}if(hi<=2000||okAll(hi)){hi=Math.min(hi,2000);if(okAll(hi)){while(hi-lo>10){const m=Math.round((lo+hi)/20)*10;if(okAll(m))hi=m;else lo=m}flat=hi}}}}
+ flat70=(()=>{const ok70=v=>{const u=YRS.map(()=>v),res=R.hors.map((h,j)=>h+u[j]),rv=reserve(res,R.fonct,plaf,st.rsv);return YRS.every(i=>rv.share[i]>=.7-eps&&R.fonct[i]<=Math.max(0,u[i])+R.mfk[i]+R.sub[i]+.2*R.mec[i]+eps)};for(let v=0;v<=2000;v+=10)if(ok70(v))return v;return null})();
+}
+/* ================= RENDU : SIMULATEUR ================= */
+function yInputs(arr,opts={}){
+ return `<div class="yr7">${YRS.map(i=>`<span class="h${i>=PG?' pjh2':''}">Ex. ${i+1}</span>`).join('')}</div>
+ <div class="yr7">${YRS.map(i=>`<input type="number" min="0" step="${opts.step||10}" data-i="${i}" value="${arr[i]||''}" placeholder="0" aria-label="Exercice ${i+1}">`).join('')}</div>`;
+}
+function renderUppa(){
+ const arr=st.uppa;
+ $('uBig').innerHTML=`${k(arr[0])}<small> k€ en ex. 1</small>`;
+ $('uAvg').textContent=k(LZ.avg)+' k€';
+ const g=$('uGrid');
+ if(!g.dataset.built){g.innerHTML=`<div class="yr7" id="uH"></div><div class="yr7" id="uI"></div>`;g.dataset.built=1}
+ $('uH').innerHTML=YRS.map(i=>`<span class="h">Ex. ${i+1}</span>`).join('');
+ if(!$('uI').children.length)$('uI').innerHTML=YRS.map(i=>`<input type="number" min="0" step="10" data-i="${i}" placeholder="0" aria-label="Apport UPPA, exercice ${i+1}">`).join('');
+ [...$('uI').children].forEach((inp,i)=>{if(document.activeElement!==inp)inp.value=arr[i]||''});
+ if(document.activeElement!==$('uSlider'))$('uSlider').value=Math.round(sum(arr)/NY/10)*10;
+ $('lis').checked=st.lis;
+}
+function renderMf(){
+ const g=$('mfGrid');
+ if(!g.dataset.built){g.innerHTML=`<div class="yr7" id="mfH"></div><div class="yr7" id="mfI"></div>`;g.dataset.built=1}
+ $('mfH').innerHTML=YRS.map(i=>`<span class="h">Ex. ${i+1}</span>`).join('');
+ if(!$('mfI').children.length)$('mfI').innerHTML=YRS.map(i=>`<input type="number" min="0" step="1" data-i="${i}" placeholder="0" aria-label="Membres fondateurs, exercice ${i+1}">`).join('');
+ [...$('mfI').children].forEach((inp,i)=>{if(document.activeElement!==inp)inp.value=st.mf[i]||''});
+ if(document.activeElement!==$('mfVal'))$('mfVal').value=st.mfVal;
+ $('mfVal').disabled=!!st.mfkO;
+ const n=YRS.map(i=>st.mfkO?st.mfkO[i]:st.mf[i]*st.mfVal);
+ $('mfLinkNote').hidden=!st.mfkO;
+ if(st.mfkO)$('mfLinkNote').innerHTML=`Piloté par le tableau des membres fondateurs de l'onglet « Projets » : ${P5.map(i=>k(n[i])).join(' · ')} k€.`;
+}
+function renderTeam(){
+ const g=$('teamGrid');
+ let h=`<span></span>`+YRS.map(i=>`<span class="h" style="text-align:center;font-size:11px;color:var(--mute)">${i+1}</span>`).join('');
+ for(const r of ROLES){
+  h+=`<span class="r">${r.n}<small>${r.sub}</small></span>`;
+  h+=YRS.map(i=>{const v=st.etp[r.k][i]||0;return `<button type="button" class="etp${v?'':' off'}" data-r="${r.k}" data-i="${i}" aria-label="${r.n}, exercice ${i+1}">${v===.5?'½':v||'·'}</button>`}).join('');
+ }
+ g.innerHTML=h;
+ $('tVal').textContent=k(sum(R.sal.slice(0,PG))/PG)+' k€/an (moy. ex. 1-5)';
+ const costCls=(v,lo,hi)=>v>=lo&&v<=hi?'in':v>hi?'hi':'lo';
+ $('cDir').textContent=k(st.cost.dir)+' k€';$('cDir').className=costCls(st.cost.dir,77,84);
+ $('cMec').textContent=k(st.cost.mec)+' k€';$('cMec').className=costCls(st.cost.mec,48,57);
+ $('cAss').textContent=k(st.cost.ass)+' k€';$('cAss').className=costCls(st.cost.ass,35,41);
+ $('sDir').value=st.cost.dir;$('sMec').value=st.cost.mec;$('sAss').value=st.cost.ass;
+}
+function miniBars(label,vals,color,tot){
+ const mx=Math.max(1,...vals);
+ return `<div class="mbar2"><span class="nm">${label}</span><span class="bw">${vals.map(v=>`<i style="width:${v/mx*100}%;background:${color}" title="${k(v)} k€"></i>`).join('')}</span><span class="vv">${k(tot)} k€</span></div>`;
+}
+function renderAsd(){
+ document.querySelectorAll('#asdSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.asd));
+ $('capA').value=st.cap*100;$('capV').textContent=Math.round(st.cap*100)+' %';
+ $('repA').checked=!!st.rep;
+ $('repV').textContent=st.rep?`réserve d'ASDESR non utilisée : ${k(R.asdPool[PG-1])} k€ fin ex. 5`:'la part non utilisée d un exercice est perdue';
+ $('aVal').innerHTML=`<b>${k(sum(R.asd.slice(0,PG)))}</b> / ${k(sum(R.asdDispo.slice(0,PG)))} k€, ex. 1-5`;
+ $('asdMini').innerHTML=
+  miniBars('Prise en charge salaires',R.asdS.slice(0,PG),'#7a9cc6',sum(R.asdS.slice(0,PG)))+
+  miniBars('Prise en charge frais',R.asdF.slice(0,PG),'#b3c5dd',sum(R.asdF.slice(0,PG)))+
+  miniBars('Non utilisée (perdue si sans report)',R.asdNu.slice(0,PG),'#d9dce1',sum(R.asdNu.slice(0,PG)));
+}
+function renderRess(){
+ document.querySelectorAll('#ressSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.ress));
+ $('rVal').innerHTML=`mécénat <b class="m">${k(sum(R.mec.slice(0,PG)))}</b> · subventions <b>${k(sum(R.sub.slice(0,PG)))}</b> k€, ex. 1-5`;
+ $('rMini').innerHTML=miniBars('Mécénat',R.mec.slice(0,PG),'#3f86c6',sum(R.mec.slice(0,PG)))+miniBars('Subventions',R.sub.slice(0,PG),'#8a93a3',sum(R.sub.slice(0,PG)));
+}
+function renderCal(){
+ $('mois').innerHTML=MOIS.map((m,i)=>`<option value="${i+1}">${m} 2027</option>`).join('');
+ $('part').innerHTML=[.15,.2,.25,.3].map(v=>`<option value="${v}">${v*100} / ${100-v*100}</option>`).join('');
+ $('mois').value=st.mois;$('part').value=st.part;$('rsv').checked=st.rsv;
+ $('rsvTxt').textContent=st.rsv?`projets au-delà de ${Math.round((1-st.part)*100)} % mis en réserve, repris les exercices sous l'objectif`:(st.lis?'réserve désactivée · surplus d\'apport en réserve':'réserve désactivée');
+}
+function renderOut(){
+ const nOk=P5.filter(i=>ok[i]).length,nMid=P5.filter(i=>mid[i]).length;
+ const T=tg<1-st.part-1e-9?`${st.part*100} / ${Math.round(tg*100)} (+ réserve)`:`${st.part*100} / ${Math.round((1-st.part)*100)}`;
+ $('verd').className='verd'+(nOk===PG?'':nOk+nMid===PG?' mid':' ko');
+ $('vt').textContent=nOk===PG?`Objectif ${T} tenu sur les ${PG} exercices du programme`
+  :nOk+nMid===PG?(nOk===0?`Projets au-dessus de 70 % sur les ${PG} exercices du programme`:`Objectif ${T} tenu ${nOk} exercice${nOk>1?'s':''} sur ${PG}, les autres dans la limite des 70/30`)
+  :nOk===0?`Objectif ${T} tenu sur aucun exercice du programme`:`Objectif ${T} tenu ${nOk} exercice${nOk>1?'s':''} sur ${PG} du programme`;
+ const miss=P5.filter(i=>!ok[i]).map(i=>i+1);
+ const share=sum(R.res)?(sum(R.proj)-sum(RV.dot)+sum(RV.rep))/sum(R.res):0;
+ const pjMiss=YRS.filter(i=>i>=PG&&!ok[i]).map(i=>i+1);
+ $('vs').innerHTML=(nOk===PG?`Les projets reçoivent au moins <b>${pc(Math.min(...RV.share.slice(0,PG)))}</b> des ressources chaque année du programme.`
+  :`Exercices sous l'objectif : ${miss.length?`<b>ex. ${miss.join(', ')}</b>`:'—'}. `)
+  +`<span style="white-space:nowrap">Projection ex. 6 et 7 : ${pjMiss.length?`objectif non tenu en ex. ${pjMiss.join(' et ')}`:'objectif tenu'}, projets à ${pc(Math.max(0,RV.share[NY-1]))} en ex. 7${st.rsv||LZ.stock[NY-1]>.5?`, réserve de ${k((st.rsv?RV.stock[NY-1]:0)+LZ.stock[NY-1])} k€ fin ex. 7`:''}.</span>`;
+ $('k1').innerHTML=`${k(sum(st.uppa.slice(0,PG)))}<small> k€</small>`;
+ $('k2').textContent=pc(share);
+ $('k3').innerHTML=`${k(sum(R.proj)-sum(RV.dot)+sum(RV.rep))}<small> k€</small>`;
+ $('k4').innerHTML=st.rsv||LZ.stock[PG-1]>.5?`${k((st.rsv?RV.stock[PG-1]:0)+LZ.stock[PG-1])}<small> k€</small>`:'<small>désactivée</small>';
+ $('lgD').hidden=!st.rsv;$('lgDs').hidden=!st.lis;
+ $('lgRp').hidden=!(sum(RV.rep)+RV.rep[5]+RV.rep[6]+sum(LZ.rep)+LZ.rep[5]+LZ.rep[6]>.5);
+ const X=v=>v/SC*100;
+ $('rows').innerHTML=YRS.map(i=>{
+  const res=R.res[i],f=R.fonct[i],d=RV.dot[i],r=RV.rep[i],ld=LZ.dot[i],lr=LZ.rep[i];
+  const q=v=>res>0?X(v):0;
+  const po=Math.max(0,res-lr-f-d),pr=r+lr,pd=d,pf=f,pl2=ld;
+  const seg=(v,cls)=>v>.5?`<span class="sg ${cls}" style="width:${Math.max(0,q(v))}%">${q(v)>9?k(v):''}</span>`:'';
+  const limPos=tg<1?`<span class="lim" style="left:${Math.min(100,Math.max(0,X(tg)))}%"><span>${Math.round(tg*100)} % projets${tg<1-st.part-1e-9?' (plafond)':''}</span></span>`:'';
+  const notes=[];
+  if(lr>.5)notes.push(`+ ${k(lr)} k€ repris sur la réserve de surplus d'apport`);
+  if(r>.5)notes.push(`+ ${k(r)} k€ repris sur la réserve`);
+  if(d>.5)notes.push(`${k(d)} k€ mis en réserve`);
+  if(ld>.5)notes.push(`${k(ld)} k€ de surplus d'apport mis en réserve`);
+  const cls=!ok[i]?(mid[i]?'mid':'ko'):'';
+  return `<div class="rw ${i>=PG?'pj':''}" data-i="${i}">
+   <span class="lb">Ex. ${i+1}${i>=PG?'<small>projection</small>':''}</span>
+   <span class="bw2 ${cls}">${seg(po,'pj')}${seg(pr,'rp2')}${seg(pf,'fc')}${seg(pd,'hat')}${seg(pl2,'hat2')}${limPos}</span>
+   <span class="val">projets ${pc(res>0?Math.max(0,(res-f-d+r)/res):0)}</span>
+  </div>${notes.length?`<div class="rw" style="margin-top:-2px"><span></span><span class="note" style="grid-column:2">${notes.join(' · ')}</span><span></span></div>`:''}`;
+ }).join('');
+ const fx=YRS.filter(i=>!ok[i]&&RV.share[i]>=tg-5e-4&&R.fonct[i]>st.part*R.res[i]+RV.rep[i]+5e-4*Math.max(1,R.res[i])).map(i=>i+1);
+ $('need').innerHTML=(flat70==null?'Plancher de 70 % : non atteignable sous 2 000 k€ par an.':`Minimum, plancher de 70 % sur les 7 exercices : <b>${k(flat70)} k€/an</b> d'apport.`)
+  +(flat==null?'':` Pour ${Math.round((1-st.part)*100)} % de projets sur les ex. 1 à 5 : <b>${k(flat)} k€/an</b>.`)
+  +(sugg.some((v,i)=>v>LZ.ue[i]+.5)?` Apport suggéré par exercice pour tenir l'objectif : <b>${sugg.map(v=>k(v)).join(' · ')}</b>.`:'')
+  +(fx.length?` Fonctionnement au-dessus de la part maximale en ex. ${fx.join(', ')} : réduisez l'équipe ou montez l'apport.`:'');
+}
+function renderDep(){
+ const eq=YRS.map(i=>R.sal[i]-R.asdS[i]), fr=YRS.map(i=>R.frais[i]-R.asdF[i]), tot=R.fonct;
+ const line=(l,a,t)=>`<span class="rl${t?' t':''}">${l}</span>`+YRS.map(i=>`<span class="${t?'t':''}${i>=PG?' pj':''}">${k(a[i])}</span>`).join('')+`<span class="tt${t?' t':''}">${k(sum(a.slice(0,PG)))}</span>`;
+ $('dGrid').innerHTML='<span></span>'+YRS.map(i=>`<span class="hd${i>=PG?' pj':''}">Ex. ${i+1}</span>`).join('')+'<span class="hd t">Ex. 1-5</span>'
+  +line('Équipe (après ASDESR)',eq)+line('Frais (après ASDESR)',fr)+line('Total à financer',tot,1);
+ const as=sum(R.asd.slice(0,PG));
+ $('dNote').innerHTML=`Frais : socle ${SOCLE} k€ + ${(TX_GES+TX_DEP)*100} % de la masse salariale (gestion, communication et déplacements).`+(as>.5?` L'ASDESR prend en charge ${k(as)} k€ sur les exercices 1 à 5.`:'');
+}
+
+/* ================= ONGLET PROJETS ================= */
+function yaCells(ay,idAttr){
+ return `<div class="ya">${P5.map(j=>`<input type="number" min="0" step="5" data-${idAttr} data-j="${j}" value="${ay[j]||''}" placeholder="0" aria-label="Exercice ${j+1}">`).join('')}<button type="button" class="cp" data-cp="${idAttr}" title="Recopier l'exercice 1 sur les exercices 2 à 5">»</button></div>`;
+}
+function renderEnv(){
+ const L=$('envList');L.innerHTML='';
+ st.pj.env.forEach((e,i)=>{
+  const d=document.createElement('div');d.className='pjr env';
+  d.innerHTML=`<span class="odot" style="background:var(--mag)"></span><input type="text" class="nm" value="${esc(e.n)}" placeholder="Nom de l'enveloppe" data-envn="${i}">${yaCells(e.ay,'env')}<b class="et">${k(sum(e.ay))}</b><button type="button" class="x" data-envx="${i}" aria-label="Retirer">✕</button>`;
+  L.appendChild(d);
+ });
+ $('pjLink').checked=!!st.pj.link;
+}
+function renderMfs(){
+ const L=$('mfList');L.innerHTML='';
+ st.pj.mfs.forEach((m,i)=>{
+  const d=document.createElement('div');d.className='pjr env';
+  d.innerHTML=`<span class="odot" style="background:#3f9c8f"></span><input type="text" class="nm" value="${esc(m.n)}" placeholder="Nom du membre fondateur" data-mfn="${i}">${yaCells(m.ay,'mf')}<b class="et">${k(sum(m.ay))}</b><button type="button" class="x" data-mfx="${i}" aria-label="Retirer">✕</button>`;
+  L.appendChild(d);
+ });
+ $('mfLink').checked=!!st.pj.mfLink;
+ const tot=P5.map(j=>sum(st.pj.mfs.map(m=>+m.ay[j]||0)));
+ $('mfTxt').textContent=`${k(sum(tot))} k€ sur le programme`;
+}
+function pjSelAy(){return st.pj.rows.filter(r=>r.on).map(r=>r.ay)}
+function renderPjs(){
+ const L=$('pjList');L.innerHTML='';
+ const sel=pjSelAy();
+ const reste=P5.map(j=>{
+  const dispo=R.res[j]-R.fonct[j]-RV.dot[j]+RV.rep[j];
+  return Math.max(0,dispo-sum(sel.map(a=>+a[j]||0)));
+ });
+ const rr=$('pjRest');
+ rr.querySelectorAll('.ya b').forEach((b,j)=>b.textContent=k(reste[j]));
+ rr.querySelector('.et').textContent=k(sum(reste));
+ st.pj.rows.forEach((r,i)=>{
+  const d=document.createElement('div');d.className='pjr'+(r.on?'':' off');
+  d.innerHTML=`<input type="checkbox" data-pjon="${i}" ${r.on?'checked':''} aria-label="Retenir ce projet">
+   <input type="text" class="nm" value="${esc(r.n)}" data-pjn="${i}" aria-label="Nom du projet">
+   <select data-pjo="${i}" aria-label="Orientation">${Object.keys(ORI).map(o=>`<option value="${o}"${r.o===o?' selected':''}>${ORI[o][0]}</option>`).join('')}</select>
+   ${yaCells(r.ay||z5(),'pja')}
+   <input type="text" class="ln" value="${esc(r.m||'')}" data-pjm="${i}" placeholder="Maturité / ligne budgétaire" aria-label="Ligne budgétaire">
+   <button type="button" class="x" data-pjx="${i}" aria-label="Retirer">✕</button>`;
+  L.appendChild(d);
+ });
+ const tot=P5.map(j=>sum(sel.map(a=>+a[j]||0)));
+ $('pjTxt').innerHTML=`<b>${k(sum(tot))}</b> k€ retenus sur le programme`;
+}
+function sankey(per){
+ const idx=per==='P'?P5:[+per];
+ const S=a=>idx.reduce((t,i)=>t+(+a[i]||0),0);
+ const uppa=S(st.uppa),mf=S(R.mfk),mec=S(R.mec),subv=S(R.sub),asd=S(R.asd);
+ const fonct=S(R.fonct),res=S(R.res);
+ const sel=pjSelAy();
+ const dispo=res-fonct-(per==='P'?RV.stock[PG-1]:RV.dot[+per])+(per==='P'?sum(RV.rep.slice(0,PG)):RV.rep[+per]);
+ const pjTot0=sum(sel.map(a=>idx.reduce((t,j)=>t+(+a[j]||0),0)));
+ const pjV=Math.min(pjTot0,Math.max(0,dispo));
+ const na=Math.max(0,dispo-pjTot0);
+ const dS=per==='P'?RV.stock[PG-1]:RV.dot[+per];
+ const rS=per==='P'?sum(RV.rep.slice(0,PG)):RV.rep[+per];
+ const eq=fonct-(per==='P'?sum(R.asdS.slice(0,PG)):R.asdS[+per]);
+ const fr=(per==='P'?sum(R.frais.slice(0,PG)):R.frais[+per])-(per==='P'?sum(R.asdF.slice(0,PG)):R.asdF[+per]);
+ const ori={};for(const o of Object.keys(ORI))ori[o]=sum(sel.filter(r=>r.o===o).map(a=>idx.reduce((t,j)=>t+Math.min(+a[j]||0,Math.max(0,(+a[j]||0))),0)));
+ let pjLeft=pjV;const oriV={};for(const o of Object.keys(ORI)){oriV[o]=Math.min(ori[o],pjLeft);pjLeft-=oriV[o]}
+ if(pjLeft>1e-6){const ks=Object.keys(ORI).filter(o=>ori[o]>0);if(ks.length){const add=pjLeft/ks.length;for(const o of ks)oriV[o]+=add}else oriV.T=(oriV.T||0)+pjLeft}
+ const left=[],right=[];
+ if(uppa>.5)left.push({n:'Apport UPPA'+(st.pj.link?' (enveloppes)':''),v:uppa,c:'#e6007e'});
+ if(mf>.5)left.push({n:'Membres fondateurs',v:mf,c:'#3f9c8f'});
+ if(mec>.5)left.push({n:'Mécénat',v:mec,c:'#3f86c6'});
+ if(subv>.5)left.push({n:'Subventions',v:subv,c:'#8a93a3'});
+ if(rS>.5)left.push({n:'Reprise sur réserve',v:rS,c:'#a8927a'});
+ for(const o of Object.keys(ORI))if(oriV[o]>.5)right.push({n:'Projets — '+ORI[o][0],v:oriV[o],c:ORI[o][1]});
+ if(na>.5)right.push({n:'Non affecté à un projet',v:na,c:'#d5dbe5'});
+ right.push({n:'Fonctionnement — équipe',v:eq,c:'#8a93a3'});
+ right.push({n:'Fonctionnement — frais',v:fr,c:'#c7ccd6'});
+ if(dS>.5)right.push({n:per==='P'?'En réserve fin de programme':'Mise en réserve',v:dS,c:'#a8927a'});
+ if(asd>.5){left.push({n:'ASDESR',v:asd,c:'#e8590c',hatch:true});right.push({n:'Équipe et frais pris en charge par l\'ASDESR',v:asd,c:'#e8590c',hatch:true})}
+ const W=1500,H=620,pad=10,gap=8;
+ const totalL=left.reduce((a,x)=>a+x.v,0),totalR=right.reduce((a,x)=>a+x.v,0);
+ const tot=Math.max(totalL,totalR,1);
+ const hgt=v=>Math.max(2,v/tot*(H-2*pad-(left.length+right.length)*gap));
+ const svg=[`<svg id="fxS" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagramme de flux des financements vers les projets">`,
+  `<defs><pattern id="fxh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fbe3d3"/><rect width="4" height="8" fill="#e8590c"/></pattern></defs>`];
+ const stack=(arr,y0)=>{let y=y0;return arr.map(x=>{const h=hgt(x.v);const o={...x,y,h};y+=h+gap;return o})};
+ const L2=stack(left,pad),R2=stack(right,pad);
+ const xL=10,xL2=300,xC=640,xC2=880,xR=1200,xR2=1490;
+ const yL0=L2.length?L2[0].y:pad,yL1=L2.length?L2[L2.length-1].y+L2[L2.length-1].h:pad;
+ const yR0=R2.length?R2[0].y:pad,yR1=R2.length?R2[R2.length-1].y+R2[R2.length-1].h:pad;
+ const ch=Math.max(yL1,yR1)-Math.min(yL0,yR0),cy=Math.min(yL0,yR0);
+ const rect=(x,y,w,h,fill,st,tip)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${st||''}><title>${esc(tip)}</title></rect>`;
+ const text=(x,y,txt,anc,bold,fill)=>`<text x="${x}" y="${y}" text-anchor="${anc||'start'}" font-size="13" font-weight="${bold?'700':'400'}" fill="${fill||'#2b2f36'}">${esc(txt)}</text>`;
+ const rib=(x1,y1,h1,x2,y2,h2,c,tip,hatch)=>{const mx=(x1+x2)/2;return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2} L${x2},${y2+h2} C${mx},${y2+h2} ${mx},${y1+h1} ${x1},${y1+h1} Z" fill="${hatch?'url(#fxh)':c}" fill-opacity="${hatch?1:.55}"><title>${esc(tip)}</title></path>`};
+ let ly=cy,ry=cy;
+ for(const n of L2){rib(xL2,n.y,n.h,xC,ly,n.h,n.c,`${n.n} : ${k(n.v)} k€`,n.hatch);ly+=n.h}
+ for(const n of R2){rib(xC2,ry,n.h,xR,n.y,n.h,n.c,`${n.n} : ${k(n.v)} k€`,n.hatch);ry+=n.h}
+ svg.push(rect(xC,cy,xC2-xC,ch,'#16325c',null,`Fondation UPPA : ${k(res)} k€ de ressources${rS>.5?` + ${k(rS)} k€ de reprise`:''}`));
+ text((xC+xC2)/2,cy+ch/2-4,'Fondation','middle',true,'#fff');
+ text((xC+xC2)/2,cy+ch/2+14,k(res)+' k€','middle',false,'#c9d4e4');
+ for(const n of L2){
+  svg.push(rect(xL,n.y,xL2-xL,n.h,n.hatch?'url(#fxh)':n.c,null,`${n.n} : ${k(n.v)} k€`));
+  text(xL+8,n.y+n.h/2+4,n.n,'start',false,n.hatch?'#16325c':'#fff');
+  text(xL2-8,n.y+n.h/2+4,k(n.v)+' k€','end',false,n.hatch?'#16325c':'#fff');
+ }
+ for(const n of R2){
+  svg.push(rect(xR,n.y,xR2-xR,n.h,n.hatch?'url(#fxh)':n.c,null,`${n.n} : ${k(n.v)} k€`));
+  text(xR+8,n.y+n.h/2+4,n.n,'start',false,n.hatch?'#16325c':'#fff');
+  text(xR2-8,n.y+n.h/2+4,k(n.v)+' k€','end',false,n.hatch?'#16325c':'#fff');
+ }
+ svg.push('</svg>');
+ const tot5=(a)=>idx.reduce((t,i)=>t+(+a[i]||0),0);
+ $('fxW').innerHTML=svg.join('');
+ $('fxLeg').innerHTML=`Ressources : <b>${k(res)} k€</b> (UPPA ${k(uppa)}, membres fondateurs ${k(mf)}, mécénat ${k(mec)}, subventions ${k(subv)})${rS>.5?`, reprise sur réserve ${k(rS)} k€`:''}. Emplois : projets <b>${k(pjV)} k€</b>, fonctionnement ${k(fonct)} k€${dS>.5?`, mise en réserve ${k(dS)} k€`:''}, non affecté ${k(na)} k€. ASDESR : ${k(asd)} k€ fléchés vers l'équipe et les frais.`;
+}
+let fxPer='P';
+function renderProj(){
+ renderEnv();renderMfs();renderPjs();
+ document.querySelectorAll('#fxPer button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===fxPer));
+ sankey(fxPer);
+}
+function updateProjComputed(){
+ renderPjs();
+ const tot=P5.map(j=>sum(st.pj.mfs.map(m=>+m.ay[j]||0)));
+ $('mfTxt').textContent=`${k(sum(tot))} k€ sur le programme`;
+ document.querySelectorAll('#envList .pjr').forEach((d,i)=>{const e=st.pj.env[i];if(e)d.querySelector('.et').textContent=k(sum(e.ay))});
+ document.querySelectorAll('#mfList .pjr').forEach((d,i)=>{const m=st.pj.mfs[i];if(m)d.querySelector('.et').textContent=k(sum(m.ay))});
+ sankey(fxPer);
+}
+
+/* ================= ONGLET COMPARER ================= */
+let cmpSel=['cur','','',''],cmpFz={},cmpNm={};
+try{const v=JSON.parse(localStorage.getItem('fondUPPA.cmp'));if(v&&Array.isArray(v.sel)){cmpSel=[0,1,2,3].map(j=>String(v.sel[j]||''));cmpFz=v.fz||{};cmpNm=v.nm||{}}}catch(e){}
+if(!cmpSel.some(Boolean))cmpSel[0]='cur';
+const cmpSave=()=>{try{localStorage.setItem('fondUPPA.cmp',JSON.stringify({sel:cmpSel,fz:cmpFz,nm:cmpNm}))}catch(e){}};
+function cfgs(){try{return JSON.parse(localStorage.getItem('fondUPPA.cfgs'))||[]}catch(e){return[]}}
+function computeAll(s){
+ const uppa=pad7(s.uppa);
+ const avg=sum(uppa.slice(0,PG))/PG;
+ const dot=YRS.map(i=>s.lis?Math.max(0,uppa[i]-avg):0);
+ const ue=uppa.map((v,i)=>v-dot[i]);
+ const plaf=1-s.part;
+ const R2=calc({...s,uppa:ue});
+ const RV2=reserve(R2.res,R2.fonct,plaf,s.rsv);
+ if(s.lis){let z=0;YRS.forEach(i=>{
+  z+=dot[i];
+  const res=R2.res[i],sh=Math.max(0,plaf*res-(res-R2.fonct[i]-RV2.dot[i]+RV2.rep[i])),lr=Math.min(z,sh);
+  z-=lr;RV2.rep[i]+=lr;if(res>0)RV2.share[i]+=lr/res;
+  RV2.stock[i]=z;
+ })}
+ const eps=5e-4,tg2=s.rsv?Math.min(1-s.part,plaf):1-s.part;
+ const ok2=YRS.map(i=>RV2.share[i]>=tg2-eps&&R2.fonct[i]<=s.part*R2.res[i]+RV2.rep[i]+eps*Math.max(1,R2.res[i])&&R2.fonct[i]<=Math.max(0,ue[i])+R2.mfk[i]+R2.sub[i]+.2*R2.mec[i]+eps);
+ return {R:R2,RV:RV2,tg:tg2,ok:ok2};
+}
+function cmpStates(){
+ return cmpSel.map((sel,j)=>{
+  if(!sel)return null;
+  if(sel==='cur')return {name:'En cours',s:st,cur:true};
+  if(sel.startsWith('fz:')){const id=sel.slice(3);const f=cmpFz[id];return f?{name:cmpNm[id]||'Figée '+id,s:f}:null}
+  if(sel.startsWith('cfg:')){const c=cfgs().find(c=>'cfg:'+c.id===sel);return c?{name:c.n,s:c.s}:null}
+  return null;
+ });
+}
+function renderCmp(){
+ const saved=cfgs();
+ $('cmpS').innerHTML=[0,1,2,3].map(j=>{
+  const sel=cmpSel[j];
+  const opts=['<option value="">— vide —</option>',`<option value="cur"${sel==='cur'?' selected':''}>Situation en cours</option>`,
+   ...Object.keys(cmpFz).map(id=>`<option value="fz:${id}"${sel==='fz:'+id?' selected':''}>${esc(cmpNm[id]||'Figée '+id)}</option>`),
+   ...saved.map(c=>`<option value="cfg:${c.id}"${sel==='cfg:'+c.id?' selected':''}>${esc(c.n)}</option>`)].join('');
+  return `<div class="cmps${sel?'':' off'}"><div class="r1"><select data-cmp="${j}">${opts}</select>${j===0?'':`<button class="ghost" data-cmpx="${j}" title="Vider">✕</button>`}</div>
+   ${j>0?`<button class="ghost" data-cmpfz="${j}">Figer la situation en cours</button>`:'<p class="sy">Cette colonne suit toujours vos réglages actuels.</p>'}</div>`;
+ }).join('');
+ const cols=cmpStates(),results=cols.map(c=>c?computeAll(c.s):null);
+ const colors=['#2d6ca9','#e6007e','#b8770f','#62b86a'];
+ const label=(c,j)=>c?(c.cur?'En cours':c.name):'—';
+ let h='<table class="cmpt"><thead><tr><th></th>'+cols.map((c,j)=>`<th style="color:${colors[j]}">${esc(label(c,j))}</th>`).join('')+'</tr></thead><tbody>';
+ const row=(l,f)=>{h+=`<tr><td>${l}</td>`+results.map(r=>`<td>${r?f(r):'—'}</td>`).join('')+'</tr>'};
+ row('Apport UPPA, ex. 1-5',r=>k(sum(pad7(cols[results.indexOf(r)].s.uppa).slice(0,PG)))+' k€');
+ row('Membres fondateurs, ex. 1-5',r=>k(sum(r.R.mfk.slice(0,PG)))+' k€');
+ row('Mécénat, ex. 1-5',r=>k(sum(r.R.mec.slice(0,PG)))+' k€');
+ row('Subventions, ex. 1-5',r=>k(sum(r.R.sub.slice(0,PG)))+' k€');
+ row('ASDESR, ex. 1-5',r=>k(sum(r.R.asd.slice(0,PG)))+' k€');
+ row('Fonctionnement, ex. 1-5',r=>k(sum(r.R.fonct.slice(0,PG)))+' k€');
+ row('Ressources, ex. 1-5',r=>k(sum(r.R.res.slice(0,PG)))+' k€');
+ row('Projets, ex. 1-5',r=>k(sum(r.R.proj.slice(0,PG))-sum(r.RV.dot.slice(0,PG))+sum(r.RV.rep.slice(0,PG)))+' k€');
+ row('Part projets, programme',r=>pc(sum(r.R.res)?(sum(r.R.proj)-sum(r.RV.dot)+sum(r.RV.rep))/sum(r.R.res):0));
+ row('Objectif tenu (ex. 1-5)',r=>{const n=r.ok.slice(0,PG).filter(Boolean).length;return `${n} / ${PG}`});
+ h+='</tbody></table>';
+ $('cmpT').innerHTML=h;
+ const H=220,W=760,px=i=>40+i*(W-60)/(NY-1),py=v=>H-24-v*(H-50);
+ let g=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Part des projets par exercice et par colonne">`;
+ for(const v of [0.7,0.8,0.9])g+=`<line x1="34" y1="${py(v)}" x2="${W-10}" y2="${py(v)}" stroke="#e4e8ef"/><text x="4" y="${py(v)+4}" font-size="10" fill="#6b7280">${v*100}</text>`;
+ for(let i=0;i<NY;i++)g+=`<text x="${px(i)}" y="${H-6}" font-size="10" fill="#6b7280" text-anchor="middle">${i+1}</text>`;
+ cols.forEach((c,j)=>{
+  if(!c||!results[j])return;
+  const pts=YRS.map(i=>`${px(i)},${py(Math.max(0,Math.min(1,results[j].RV.share[i])))}`).join(' ');
+  g+=`<polyline points="${pts}" fill="none" stroke="${colors[j]}" stroke-width="2.5"><title>${esc(label(c,j))}</title></polyline>`;
+ });
+ g+='</svg>';
+ $('cmpG').innerHTML=g;
+}
+function cmpPersist(){cmpSave();renderCmp()}
+
+/* ================= CONFIGURATIONS ================= */
+function renderCfgs(){
+ const L=$('cfgList'),saved=cfgs();
+ L.innerHTML=saved.length?'':'<li style="color:var(--mute)">Aucune configuration enregistrée.</li>';
+ saved.forEach(c=>{
+  const li=document.createElement('li');
+  li.innerHTML=`<b>${esc(c.n)}</b><small style="color:var(--mute)">${new Date(c.t).toLocaleDateString('fr-FR')}</small>
+   <button class="ghost" data-cfgld="${c.id}">Charger</button><button class="ghost" data-cfgdl="${c.id}" aria-label="Supprimer">✕</button>`;
+  L.appendChild(li);
+ });
+}
+function cfgSaveNow(){
+ const inp=$('cfgName'),n=inp.value.trim();
+ if(!n){$('cfgMsg').textContent='Donnez un nom à la configuration.';return}
+ const list=cfgs(),id=Date.now().toString(36);
+ list.unshift({id,n,s:JSON.parse(JSON.stringify(st)),t:Date.now()});
+ try{localStorage.setItem('fondUPPA.cfgs',JSON.stringify(list));$('cfgMsg').textContent=`« ${n} » enregistrée.`;inp.value='';renderCfgs()}catch(e){$('cfgMsg').textContent='Enregistrement impossible (stockage plein ?).'}
+}
+
+/* ================= EXPORTS ================= */
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function exportCsv(){
+ const L=['Indicateur;Ex. 1;Ex. 2;Ex. 3;Ex. 4;Ex. 5;Ex. 6;Ex. 7;Programme (1-5)'];
+ const line=(l,a,tot=true)=>L.push([l,...YRS.map(i=>Math.round(a[i])),tot?Math.round(sum(a.slice(0,PG))):''].join(';'));
+ line('Apport UPPA',st.uppa);line('Membres fondateurs',R.mfk);line('Mécénat',R.mec);line('Subventions',R.sub);
+ line('ASDESR utilisée',R.asd);line('Salaires',R.sal);line('Frais',R.frais);line('Fonctionnement',R.fonct);
+ line('Ressources',R.res);line('Projets',R.proj);line('Mis en réserve',RV.dot);line('Repris sur réserve',RV.rep);
+ L.push(['Part projets (%)',...YRS.map(i=>R.res[i]?Math.round(RV.share[i]*1000)/10:''),''].join(';'));
+ L.push(`Verdict;;Objectif tenu ${P5.filter(i=>ok[i]).length} exercices sur ${PG};;;`);
+ dl(new Blob(['\ufeff'+L.join('\n')],{type:'text/csv;charset=utf-8'}),'fondation-uppa-simulation.csv');
+ $('xpMsg').textContent='CSV téléchargé.';
+}
+function exportPng(){
+ const svg=$('fxS');if(!svg){$('xpMsg').textContent='Aucun diagramme à exporter.';return}
+ const xml=new XMLSerializer().serializeToString(svg);
+ const img=new Image();
+ img.onload=()=>{const c=document.createElement('canvas');c.width=3000;c.height=1240;
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  c.toBlob(b=>{dl(b,'fondation-uppa-flux.png');$('xpMsg').textContent='PNG téléchargé.'})};
+ img.onerror=()=>{$('xpMsg').textContent="Export impossible dans ce navigateur."};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);
+}
+function exportPdf(){window.print()}
+
+/* ================= INFOS (dialogues) ================= */
+const INFOS={
+ iLis:{t:"Surplus d'apport mis en réserve",h:`
+  <p>Cette option sert quand l'apport n'est pas le même d'un exercice à l'autre.</p>
+  <p><b>Mise en réserve.</b> Chaque exercice est compté avec un apport au plus égal à la moyenne des exercices 1 à 5 ; ce qui dépasse est mis en réserve (rayures roses).</p>
+  <p><b>Reprise.</b> Quand un exercice est sous l'objectif, la réserve paie des projets en plus, à hauteur de ce qu'il faut pour l'atteindre et dans la limite de ce qu'elle contient. Une somme ne peut être reprise qu'après avoir été mise en réserve.</p>
+  <p>Le bouton « Réserve » de la carte « Calendrier et objectif » met de côté autre chose : les projets au-delà de l'objectif. Les deux réserves sont suivies séparément ; la tuile « Réserve fin ex. 5 » affiche leur somme.</p>`},
+ iRsv:{t:"La réserve",h:`
+  <p>Avec la réserve activée, ce que les projets reçoivent au-delà de l'objectif de l'exercice (ex. 80 %) est mis de côté, puis repris les exercices où l'objectif n'est pas atteint, à hauteur de ce qu'il faut.</p>
+  <p>L'objectif affiché devient « 20 / 80 (+ réserve) » : un exercice est tenu si les projets atteignent l'objectif, réserve comprise.</p>`},
+ iAsd:{t:"L'aide ASDESR",h:`
+  <p>L'ASDESR prend en charge une partie du fonctionnement : au plus un pourcentage des salaires (65 % par défaut, réglable avec le curseur), plus une enveloppe de frais, sur les années de contrat 2026/27 à 2029/30.</p>
+  <p>Les enveloppes sont fixées par année de contrat, du 1er juillet au 30 juin ; celle d'un exercice est calculée au prorata des mois. La prise en charge est limitée : pour les salaires, au pourcentage du curseur ; pour les frais, aux frais réels.</p>`},
+ iRep:{t:"Report de l'ASDESR",h:`
+  <p><b>Sans report</b> : la part non utilisée d'un exercice est perdue.</p>
+  <p><b>Avec report</b> : la part non utilisée, salaires et frais confondus, est mise de côté et complète les salaires des exercices suivants où l'enveloppe est sous le plafond du curseur, jusqu'à la fin du contrat (30 juin 2030). Elle ne complète pas les frais ; les mois avant la création de la fondation ne sont pas reportables.</p>`},
+ iMec:{t:"Comment est calculée la levée de fonds",h:`
+  <p>Le mécénat n'est pas saisi à la main : il découle de l'équipe choisie — on ne lève que ce que l'on a les moyens humains d'aller chercher.</p>
+  <ul><li><b>Socle porté par la direction</b> : 15, 30, 45, 60, 75, 85 puis 95 k€ de l'ex. 1 à 7.</li>
+  <li><b>Chaque chargé·e mécénat</b> ajoute une courbe qui démarre l'année de son arrivée : 35, 90, 145, 180, 200, 215 puis 225 k€ par an ; un mi-temps apporte la moitié ; si le poste disparaît, son apport s'arrête.</li>
+  <li><b>Niveau d'hypothèse</b> : total × 0,75 (Prudent), 1 (Central) ou 1,2 (Optimiste).</li>
+  <li><b>Subventions</b> : 10, 25, 35, 45, 50, 55 puis 60 k€, indépendantes de l'équipe.</li></ul>
+  <p>Le mécénat finance le fonctionnement au plus à hauteur de 20 % ; le reste va aux projets.</p>`},
+ iSal:{t:"Repères de salaire par poste",h:`
+  <p>Coûts annuels employeur (brut chargé). Couleur du montant : vert = dans la fourchette conseillée, orange = au-dessus, ambre = en dessous.</p>
+  <table><thead><tr><th>Poste</th><th>Dans le simulateur</th><th>Fourchette conseillée</th><th>Repère</th></tr></thead><tbody>
+  <tr><td>Directeur·rice</td><td>70 à 103 k€</td><td>77 à 84 k€ chargé</td><td><b>80 k€</b></td></tr>
+  <tr><td>Chargé·e mécénat et communication</td><td>42 à 62 k€</td><td>48 à 57 k€ chargé</td><td><b>52 k€</b></td></tr>
+  <tr><td>Assistant·e admin. et financier·e</td><td>33 à 50 k€</td><td>35 à 41 k€ chargé</td><td><b>38 k€</b></td></tr>
+  <tr><td>Chargé de mission (actuel)</td><td colspan="3">62 k€ chargé, coût réel du contrat en cours, conservé jusqu'à la bascule vers la direction.</td></tr>
+  </tbody></table>
+  <p>Avec la règle 20/80, 1 k€ de coût chargé en plus demande environ 5 k€ de ressources en plus par an, multiplié par le nombre d'ETP du poste.</p>`},
+ iDep:{t:"Les charges de fonctionnement",h:`
+  <p>Les dépenses de fonctionnement comprennent l'équipe salariée et les frais ; l'ASDESR en prend en charge une partie, le reste est financé par les ressources de la fondation.</p>
+  <ul><li><b>Équipe</b> : pour chaque poste, ETP × coût employeur annuel.</li>
+  <li><b>Frais</b> : socle fixe de 10 k€ par an (bureaux, assurances, banque, expert-comptable) + 9 % de la masse salariale pour la gestion, l'administration et la communication + 9 % pour les déplacements et missions.</li></ul>
+  <p>Exemple : pour 132 k€ de masse salariale (direction 80 + chargé·e 52), les frais sont de 34 k€.</p>`}
+};
+function openInfo(id){
+ const d=INFOS[id];if(!d)return;
+ $('dlgC').innerHTML=`<h3>${esc(d.t)}</h3>${d.h}`;
+ const dlg=$('dlg');
+ if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+}
+
+/* ================= ÉVÉNEMENTS ================= */
+refreshAll();
+function refreshSim(){
+ run();
+ renderUppa();renderMf();renderTeam();renderAsd();renderRess();renderCal();renderOut();renderDep();
+ save();
+}
+function refreshAll(){
+ refreshSim();
+ if($('vueProj').classList.contains('on'))renderProj();
+ if($('vueCmp').classList.contains('on'))renderCmp();
+}
+function setTab(v){
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+ $('vueSim').classList.toggle('on',v==='sim');
+ $('vueProj').classList.toggle('on',v==='pj');
+ $('vueCmp').classList.toggle('on',v==='cmp');
+ if(v==='pj')renderProj();
+ if(v==='cmp')renderCmp();
+}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.v)});
+document.querySelectorAll('.pop').forEach(p=>{
+ const btn=p.querySelector(':scope>button'),panel=p.querySelector(':scope>div');
+ btn.addEventListener('click',e=>{e.stopPropagation();const open=panel.hidden;document.querySelectorAll('.pop>div').forEach(x=>x.hidden=true);panel.hidden=!open});
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.pop'))document.querySelectorAll('.pop>div').forEach(x=>x.hidden=true)});
+document.addEventListener('click',e=>{
+ const q=e.target.closest('[data-info]');if(q){openInfo(q.dataset.info);return}
+ const ld=e.target.closest('[data-cfgld]');
+ if(ld){const c=cfgs().find(c=>c.id===ld.dataset.cfgld);if(c){st=JSON.parse(JSON.stringify(c.s));refreshAll();$('cfgMsg').textContent=`« ${c.n} » chargée.`}return}
+ const dlx=e.target.closest('[data-cfgdl]');
+ if(dlx){const list=cfgs().filter(c=>c.id!==dlx.dataset.cfgdl);localStorage.setItem('fondUPPA.cfgs',JSON.stringify(list));renderCfgs();return}
+ const fz=e.target.closest('[data-cmpfz]');
+ if(fz){const j=+fz.dataset.cmpfz,id=Date.now().toString(36);cmpFz[id]=JSON.parse(JSON.stringify(st));cmpNm[id]='Figée '+new Date().toLocaleTimeString('fr-FR');cmpSel[j]='fz:'+id;cmpPersist();return}
+ const cx=e.target.closest('[data-cmpx]');
+ if(cx){cmpSel[+cx.dataset.cmpx]='';cmpPersist();return}
+ const cp=e.target.closest('[data-cp]');
+ if(cp){
+  const t=cp.dataset.cp;
+  const get=()=>t==='env'?st.pj.env:t==='mf'?st.pj.mfs:st.pj.rows;
+  const arr=get(),src=arr[0];
+  const ayKey=t==='pja'?'ay':'ay';
+  const rowEl=cp.closest('.pjr'),idx=[...rowEl.parentElement.children].filter(x=>x.classList&&x.classList.contains('pjr')).indexOf(rowEl);
+  const r=arr[idx];if(r&&r.ay)for(let j=1;j<PG;j++)r.ay[j]=r.ay[0];
+  renderProj();save();return;
+ }
+ const x1=e.target.closest('[data-envx]');if(x1){st.pj.env.splice(+x1.dataset.envx,1);refreshAll();return}
+ const x2=e.target.closest('[data-mfx]');if(x2){st.pj.mfs.splice(+x2.dataset.mfx,1);refreshAll();return}
+ const x3=e.target.closest('[data-pjx]');if(x3){st.pj.rows.splice(+x3.dataset.pjx,1);renderProj();save();return}
+});
+$('popCfg').addEventListener('click',e=>{
+ if(e.target.id==='cfgSave')cfgSaveNow();
+});
+$('popXp').addEventListener('click',e=>{
+ const b=e.target.closest('[data-x]');if(!b)return;
+ if(b.dataset.x==='pdf')exportPdf();
+ if(b.dataset.x==='png')exportPng();
+ if(b.dataset.x==='csv')exportCsv();
+});
+$('uSlider').addEventListener('input',e=>{const v=+e.target.value;st.uppa=YRS.map(()=>v);refreshAll()});
+$('uI').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){st.uppa[+i]=Math.max(0,+e.target.value||0);refreshAll()}});
+$('lis').addEventListener('change',e=>{st.lis=e.target.checked;refreshAll()});
+$('mfI').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){st.mf[+i]=Math.max(0,Math.round(+e.target.value||0));refreshAll()}});
+$('mfVal').addEventListener('input',e=>{st.mfVal=Math.max(0,+e.target.value||0);refreshAll()});
+$('teamGrid').addEventListener('click',e=>{
+ const b=e.target.closest('.etp');if(!b)return;
+ const r=b.dataset.r,i=+b.dataset.i;
+ const nxt={0:1,1:.5,.5:0};
+ st.etp[r][i]=nxt[st.etp[r][i]]??1;
+ refreshAll();
+});
+for(const [id,key] of [['sDir','dir'],['sMec','mec'],['sAss','ass']])
+ $(id).addEventListener('input',e=>{st.cost[key]=+e.target.value;refreshAll()});
+$('asdSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.asd=b.dataset.v;refreshAll()}});
+$('capA').addEventListener('input',e=>{st.cap=+e.target.value/100;refreshAll()});
+$('repA').addEventListener('change',e=>{st.rep=e.target.checked?1:0;refreshAll()});
+$('ressSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.ress=b.dataset.v;refreshAll()}});
+$('mois').addEventListener('change',e=>{st.mois=+e.target.value;refreshAll()});
+$('part').addEventListener('change',e=>{st.part=+e.target.value;refreshAll()});
+$('rsv').addEventListener('change',e=>{st.rsv=e.target.checked;refreshAll()});
+/* onglet projets */
+$('pjLink').addEventListener('change',e=>{st.pj.link=e.target.checked;refreshAll()});
+$('mfLink').addEventListener('change',e=>{st.pj.mfLink=e.target.checked;refreshAll()});
+$('envAdd').addEventListener('click',()=>{st.pj.env.push({n:'',ay:z5()});refreshAll()});
+$('mfAdd').addEventListener('click',()=>{st.pj.mfs.push({n:'',ay:z5()});refreshAll()});
+$('pjAdd').addEventListener('click',()=>{st.pj.rows.push({n:'',o:'T',m:'',on:true,ay:z5()});renderProj();save()});
+$('pjReset').addEventListener('click',()=>{st.pj.rows=JSON.parse(JSON.stringify(PJ0));renderProj();save()});
+$('fxPer').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fxPer=b.dataset.p;renderProj()}});
+$('vueProj').addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.envn!=null){st.pj.env[+t.dataset.envn].n=t.value;save();return}
+ if(t.dataset.mfn!=null){st.pj.mfs[+t.dataset.mfn].n=t.value;save();return}
+ if(t.dataset.pjn!=null){st.pj.rows[+t.dataset.pjn].n=t.value;save();return}
+ if(t.dataset.pjm!=null){st.pj.rows[+t.dataset.pjm].m=t.value;save();return}
+});
+$('vueProj').addEventListener('change',e=>{
+ const t=e.target;
+ if(t.dataset.pjo!=null){st.pj.rows[+t.dataset.pjo].o=t.value;renderProj();save();return}
+ if(t.dataset.pjon!=null){st.pj.rows[+t.dataset.pjon].on=t.checked;renderProj();save();return}
+});
+function bindYearInputs(container,getArr,after){
+ container.addEventListener('input',e=>{
+  const t=e.target;if(!t.dataset.j)return;
+  let idx=-1;
+  const row=t.closest('.pjr');
+  if(row)idx=[...row.parentElement.children].filter(x=>x.classList&&x.classList.contains('pjr')).indexOf(row);
+  const arr=getArr(idx);
+  if(arr&&arr.ay)arr.ay[+t.dataset.j]=Math.max(0,+t.value||0);
+  after();
+ });
+}
+bindYearInputs($('envList'),idx=>st.pj.env[idx],()=>{refreshSim();updateProjComputed()});
+bindYearInputs($('mfList'),idx=>st.pj.mfs[idx],()=>{refreshSim();updateProjComputed()});
+bindYearInputs($('pjList'),idx=>st.pj.rows[idx],()=>updateProjComputed());
+/* comparer */
+$('cmpS').addEventListener('change',e=>{
+ const s=e.target.dataset.cmp;
+ if(s!=null){cmpSel[+s]=e.target.value;cmpPersist()}
+});
+/* infobulle des barres */
+const tip=$('tip');
+document.addEventListener('mousemove',e=>{
+ const rw=e.target.closest?.('.rw[data-i]');
+ if(!rw||!$('vueSim').classList.contains('on')){tip.hidden=true;return}
+ const i=+rw.dataset.i,res=R.res[i];
+ const row=(l,v,c)=>`<div class="r"><span>${l}</span><b>${k(v)} k€</b></div>`;
+ tip.innerHTML=`<div class="h">Exercice ${i+1}${i>=PG?' (projection)':''}</div>`
+  +row('Apport UPPA',st.uppa[i])
+  +(st.lis&&LZ.dot[i]>.5?row('· dont surplus mis en réserve',-LZ.dot[i]):'')
+  +(LZ.rep[i]>.5?row('· repris sur réserve de surplus',LZ.rep[i]):'')
+  +row('Membres fondateurs',R.mfk[i])
+  +row('Mécénat',R.mec[i])
+  +row('Subventions',R.sub[i])
+  +row('Ressources',res)
+  +row('Fonctionnement',R.fonct[i])
+  +(RV.dot[i]>.5?row('Mis en réserve',RV.dot[i]):'')
+  +(RV.rep[i]>.5?row('Repris sur réserve',RV.rep[i]):'')
+  +`<div class="r"><span>Projets</span><b>${k(res-R.fonct[i]-RV.dot[i]+RV.rep[i])} k€ · ${pc(RV.share[i])}</b></div>`;
+ tip.hidden=false;
+ tip.style.left=Math.min(window.innerWidth-360,e.clientX+14)+'px';
+ tip.style.top=(e.clientY+16)+'px';
+});
+$('dlgX').addEventListener('click',()=>{const dlg=$('dlg');if(dlg.close)dlg.close();else dlg.removeAttribute('open')});
+/* ================= INIT ================= */
+refreshAll();
+</script>
+</body>
+</html>
